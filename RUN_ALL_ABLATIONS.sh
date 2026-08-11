@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BASE_OUTPUT="${BASE_OUTPUT:-$ROOT/outputs/ablations}"
+SEEDS="${SEEDS:-0,1,2}"
+DATA_PATH="${DATA_PATH:-$ROOT/data}"
+DEVICE="${DEVICE:-cuda}"
+SEEDS="$SEEDS" DATA_PATH="$DATA_PATH" DEVICE="$DEVICE" OUTPUT_ROOT="$BASE_OUTPUT/core" bash "$ROOT/RUN_ABLATION_CORE.sh" "$@"
+SEEDS="$SEEDS" DATA_PATH="$DATA_PATH" DEVICE="$DEVICE" OUTPUT_ROOT="$BASE_OUTPUT/needed" bash "$ROOT/RUN_ABLATION_NEEDED.sh" "$@"
+SEEDS="$SEEDS" DATA_PATH="$DATA_PATH" DEVICE="$DEVICE" OUTPUT_ROOT="$BASE_OUTPUT/reviewer_requested" bash "$ROOT/RUN_ABLATION_REVIEWER.sh" "$@"
