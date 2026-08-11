@@ -1,0 +1,550 @@
+schema_version: 2
+scope: paper_experiments_compact_manifest
+default_seeds:
+- 0
+- 1
+- 2
+description: Non-ablation manuscript experiments. Per-run YAMLs are generated under
+  the output directory at runtime; configs/ remains compact.
+common_args:
+  data_path: data
+  device: cuda
+  weights: DEFAULT
+  input_size: 224
+  imagenet_norm: true
+  imagenet_default_mean_and_std: true
+  update_freq: 1
+  deterministic: true
+  num_workers: 2
+  use_amp: true
+  pin_mem: true
+  dist_eval: false
+  final_test: true
+  save_history: true
+  save_ckpt: true
+  profile_efficiency: true
+  profile_batch_size: 16
+  measure_eval_latency: true
+  enable_wandb: false
+  val_ratio: 0.2
+method_presets:
+  dt1d:
+    label: DT1D-Adapter (HOSQ-Lite-C1-O4-Orth)
+    args:
+      tuning_method: dt
+      freeze_backbone: true
+      dt_detail_basis: orth
+      dt_detail_components: offset4
+      dt_contrast_split: 8
+      dt_axis: hw
+      dt_alpha_group: 16
+      dt_active_offsets: 1,2,4,8
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+      dt_use_bn: false
+      dt_cache_kernel: false
+      adapt_scale: 1.0
+      dt_project_l1: true
+  full:
+    label: Full fine-tuning
+    args:
+      tuning_method: full
+      freeze_backbone: false
+  linear:
+    label: Linear probing
+    args:
+      tuning_method: linear
+      freeze_backbone: true
+  conv_r2:
+    label: Conv-Adapter (r=2)
+    args:
+      tuning_method: conv
+      freeze_backbone: true
+      adapt_size: 2
+      kernel_size: 3
+      adapt_scale: 1.0
+  conv_r4:
+    label: Conv-Adapter (r=4)
+    args:
+      tuning_method: conv
+      freeze_backbone: true
+      adapt_size: 4
+      kernel_size: 3
+      adapt_scale: 1.0
+  conv_r6:
+    label: Conv-Adapter (r=6)
+    args:
+      tuning_method: conv
+      freeze_backbone: true
+      adapt_size: 6
+      kernel_size: 3
+      adapt_scale: 1.0
+  conv_r8:
+    label: Conv-Adapter (r=8)
+    args:
+      tuning_method: conv
+      freeze_backbone: true
+      adapt_size: 8
+      kernel_size: 3
+      adapt_scale: 1.0
+  residual:
+    label: Residual Adapters
+    args:
+      tuning_method: residual
+      freeze_backbone: true
+      ra_mode: parallel
+      ra_reduction: 16
+      ra_norm: bn
+      ra_act: relu
+      ra_gate_init: 0.0
+      ra_stages: 1,2,3,4
+  ssf:
+    label: SSF
+    args:
+      tuning_method: ssf
+      freeze_backbone: true
+      ssf_init_scale: 1.0
+      ssf_init_shift: 0.0
+  bitfit:
+    label: BitFit
+    args:
+      tuning_method: bitfit
+      freeze_backbone: true
+      bitfit_train_head: true
+  bam:
+    label: BAM-Tuning
+    args:
+      tuning_method: bam
+      freeze_backbone: true
+      bam_reduction: 16
+      bam_dilation: 4
+      bam_gate_init: 0.0
+      bam_use_bn: true
+      bam_insert: stage
+      bam_stages: 1,2,3,4
+  lora_conv:
+    label: LoRA-Conv
+    args:
+      tuning_method: lora_conv
+      freeze_backbone: true
+      lora_r: 8
+      lora_alpha: 16.0
+      lora_target: all
+  sidetune:
+    label: Side-Tuning
+    args:
+      tuning_method: sidetune
+      freeze_backbone: true
+      sidetune_alpha: 0.5
+      sidetune_learn_alpha: true
+      sidetune_width: 64
+      sidetune_depth: 3
+  plain_axial:
+    label: Earlier Plain Axial Depthwise 1D
+    args:
+      tuning_method: plain_axial
+      freeze_backbone: true
+      axial_kernel_mode: unrestricted
+      axial_project_l1: false
+      dt_axis: hw
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+      dt_use_bn: false
+      adapt_scale: 1.0
+  direct_symmetric:
+    label: Direct Symmetric Axial
+    args:
+      tuning_method: plain_axial
+      freeze_backbone: true
+      axial_kernel_mode: direct_symmetric
+      axial_project_l1: false
+      dt_axis: hw
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+      dt_use_bn: false
+      adapt_scale: 1.0
+  reduced_symmetric:
+    label: Reduced Symmetric Axial
+    args:
+      tuning_method: plain_axial
+      freeze_backbone: true
+      axial_kernel_mode: reduced_symmetric
+      axial_project_l1: false
+      dt_axis: hw
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+      dt_use_bn: false
+      adapt_scale: 1.0
+  reviewer_routing:
+    label: Reviewer Axial Routing Control
+    args:
+      tuning_method: reviewer_routing
+      freeze_backbone: true
+      reviewer_order: 2
+      reviewer_dilations: 1,2,4
+      reviewer_group_size: 16
+      reviewer_shifted: true
+      reviewer_routing: learned_softmax
+      reviewer_temperature: 1.0
+      reviewer_normalize_l1: true
+      dt_axis: hw
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+      dt_use_bn: false
+      adapt_scale: 1.0
+all_cnn_methods:
+- dt1d
+- plain_axial
+- full
+- linear
+- conv_r2
+- conv_r4
+- conv_r6
+- conv_r8
+- residual
+- ssf
+- bitfit
+- bam
+- lora_conv
+- sidetune
+- reviewer_routing
+targets:
+  table_05:
+    kind: comparison
+    manuscript_tables:
+    - 5
+    dataset: flowers102
+    backbone: resnet18
+    epochs: 10
+    batch_size: 64
+    methods:
+    - linear
+    - bitfit
+    - ssf
+    - dt1d
+    - conv_r8
+    - conv_r6
+    - conv_r4
+    - conv_r2
+    - full
+    method_order_basis: Estimated fastest-to-slowest by tuning scope/branch cost;
+      actual wall time is hardware- and dataset-dependent.
+  table_09:
+    kind: comparison
+    manuscript_tables:
+    - 9
+    dataset: oxford_iiit_pet
+    backbone: resnet50
+    epochs: 10
+    batch_size: 128
+    methods:
+    - linear
+    - bitfit
+    - ssf
+    - dt1d
+    - conv_r8
+    - conv_r6
+    - conv_r4
+    - conv_r2
+    - full
+    method_order_basis: Estimated fastest-to-slowest by tuning scope/branch cost;
+      actual wall time is hardware- and dataset-dependent.
+  table_12:
+    kind: comparison
+    manuscript_tables:
+    - 12
+    dataset: oxford_iiit_pet
+    backbone: efficientnet_b0
+    epochs: 10
+    batch_size: 64
+    methods:
+    - linear
+    - bitfit
+    - ssf
+    - dt1d
+    - conv_r8
+    - conv_r6
+    - conv_r4
+    - conv_r2
+    - full
+    method_order_basis: Estimated fastest-to-slowest by tuning scope/branch cost;
+      actual wall time is hardware- and dataset-dependent.
+  figure_04:
+    kind: tradeoff_figure
+    manuscript_figures:
+    - 4
+    dataset: fgvc_aircraft
+    backbone: resnet18
+    epochs: 10
+    batch_size: 64
+    methods:
+    - linear
+    - bitfit
+    - ssf
+    - dt1d
+    - bam
+    - lora_conv
+    - residual
+    - sidetune
+    - conv_r4
+    - full
+    method_order_basis: Estimated fastest-to-slowest by tuning scope/branch cost;
+      actual wall time is hardware- and dataset-dependent.
+  table_14_15:
+    kind: comparison
+    manuscript_tables:
+    - 14
+    - 15
+    dataset: caltech101
+    backbone: resnet18
+    epochs: 10
+    batch_size: 64
+    args:
+      val_ratio: 0.1
+      test_ratio: 0.1
+    methods:
+    - linear
+    - bitfit
+    - ssf
+    - dt1d
+    - bam
+    - lora_conv
+    - residual
+    - sidetune
+    - conv_r4
+    - full
+    method_order_basis: Estimated fastest-to-slowest by tuning scope/branch cost;
+      actual wall time is hardware- and dataset-dependent.
+  figure_01:
+    kind: convergence_figure
+    manuscript_figures:
+    - 1
+    dataset: caltech101
+    backbone: resnet18
+    epochs: 100
+    batch_size: 64
+    args:
+      val_ratio: 0.1
+      test_ratio: 0.1
+    methods:
+    - dt1d
+    method_order_basis: Estimated fastest-to-slowest by tuning scope/branch cost;
+      actual wall time is hardware- and dataset-dependent.
+  table_06:
+    kind: comparison
+    manuscript_tables:
+    - 6
+    dataset: flowers102
+    backbone: resnet18
+    epochs: 100
+    batch_size: 64
+    methods:
+    - linear
+    - bitfit
+    - ssf
+    - dt1d
+    - conv_r8
+    - conv_r6
+    - conv_r4
+    - conv_r2
+    - full
+    method_order_basis: Estimated fastest-to-slowest by tuning scope/branch cost;
+      actual wall time is hardware- and dataset-dependent.
+  table_03:
+    kind: comparison
+    manuscript_tables:
+    - 3
+    dataset: dtd
+    backbone: resnet50
+    epochs: 100
+    batch_size: 128
+    methods:
+    - linear
+    - bitfit
+    - ssf
+    - dt1d
+    - residual
+    - conv_r8
+    - conv_r6
+    - conv_r4
+    - conv_r2
+    - full
+    method_order_basis: Estimated fastest-to-slowest by tuning scope/branch cost;
+      actual wall time is hardware- and dataset-dependent.
+  table_04:
+    kind: comparison
+    manuscript_tables:
+    - 4
+    dataset: flowers102
+    backbone: resnet50
+    epochs: 100
+    batch_size: 128
+    methods:
+    - linear
+    - bitfit
+    - ssf
+    - dt1d
+    - residual
+    - conv_r8
+    - conv_r6
+    - conv_r4
+    - conv_r2
+    - full
+    method_order_basis: Estimated fastest-to-slowest by tuning scope/branch cost;
+      actual wall time is hardware- and dataset-dependent.
+  table_18_19:
+    kind: comparison
+    manuscript_tables:
+    - 18
+    - 19
+    dataset: eurosat
+    backbone: mobilenet_v3_small
+    epochs: 25
+    batch_size: 32
+    args:
+      val_ratio: 0.1
+      test_ratio: 0.1
+    methods:
+    - linear
+    - dt1d
+    - bam
+    - conv_r4
+    - full
+    method_order_basis: Estimated fastest-to-slowest by tuning scope/branch cost;
+      actual wall time is hardware- and dataset-dependent.
+  table_07:
+    kind: comparison
+    manuscript_tables:
+    - 7
+    dataset: flowers102
+    backbone: resnet18
+    epochs: 100
+    batch_size: 32
+    methods:
+    - linear
+    - bitfit
+    - ssf
+    - dt1d
+    - conv_r8
+    - conv_r6
+    - conv_r4
+    - conv_r2
+    - full
+    method_order_basis: Estimated fastest-to-slowest by tuning scope/branch cost;
+      actual wall time is hardware- and dataset-dependent.
+  table_13:
+    kind: comparison
+    manuscript_tables:
+    - 13
+    dataset: oxford_iiit_pet
+    backbone: efficientnet_b0
+    epochs: 100
+    batch_size: 64
+    methods:
+    - linear
+    - bitfit
+    - ssf
+    - dt1d
+    - conv_r8
+    - conv_r6
+    - conv_r4
+    - conv_r2
+    - full
+    method_order_basis: Estimated fastest-to-slowest by tuning scope/branch cost;
+      actual wall time is hardware- and dataset-dependent.
+  table_08:
+    kind: comparison
+    manuscript_tables:
+    - 8
+    dataset: svhn
+    backbone: resnet50
+    epochs: 10
+    batch_size: 128
+    methods:
+    - linear
+    - bitfit
+    - ssf
+    - dt1d
+    - conv_r8
+    - conv_r6
+    - conv_r4
+    - conv_r2
+    - full
+    method_order_basis: Estimated fastest-to-slowest by tuning scope/branch cost;
+      actual wall time is hardware- and dataset-dependent.
+  table_11:
+    kind: comparison
+    manuscript_tables:
+    - 11
+    dataset: food101
+    backbone: efficientnet_b0
+    epochs: 10
+    batch_size: 64
+    methods:
+    - linear
+    - bitfit
+    - ssf
+    - dt1d
+    - conv_r8
+    - conv_r6
+    - conv_r4
+    - conv_r2
+    - full
+    method_order_basis: Estimated fastest-to-slowest by tuning scope/branch cost;
+      actual wall time is hardware- and dataset-dependent.
+  table_10:
+    kind: comparison
+    manuscript_tables:
+    - 10
+    dataset: food101
+    backbone: resnet18
+    epochs: 10
+    batch_size: 32
+    methods:
+    - linear
+    - bitfit
+    - ssf
+    - dt1d
+    - conv_r8
+    - conv_r6
+    - conv_r4
+    - conv_r2
+    - full
+    method_order_basis: Estimated fastest-to-slowest by tuning scope/branch cost;
+      actual wall time is hardware- and dataset-dependent.
+target_order:
+- table_05
+- table_09
+- table_12
+- figure_04
+- table_14_15
+- figure_01
+- table_06
+- table_03
+- table_04
+- table_18_19
+- table_07
+- table_13
+- table_08
+- table_11
+- table_10

@@ -1,0 +1,263 @@
+schema_version: 1
+purpose: Non-ablation experiment rerun order for Kaggle
+ordering: fastest_to_slowest_estimated
+important_note: This is target-level experiment ordering, not ablation ordering. Relative-cost
+  scores are scheduling estimates, not measured wall-clock times. Actual times depend
+  on GPU, caching, downloads, and method implementation.
+seeds:
+- 0
+- 1
+- 2
+experiments:
+- rank: 1
+  family: dense
+  target: binary_vit_drive
+  relative_cost_score: 7200
+  basis: DRIVE is tiny; 4 methods x 3 seeds despite 100 epochs.
+  manifest: configs/dense/dense_prediction_manifest.yaml
+  dataset: drive
+  backbone_or_pipeline: vit_b16_dense
+  epochs: 100
+  batch_size: 8
+  method_count: 4
+  run_count: 12
+- rank: 2
+  family: classification
+  target: table_05
+  relative_cost_score: 8606
+  basis: Flowers102, ResNet18, 10 epochs, 9 methods.
+  manifest: configs/paper/cnn_three_seed_manifest.yaml
+  dataset: flowers102
+  backbone_or_pipeline: resnet18
+  epochs: 10
+  batch_size: 64
+  method_count: 9
+  run_count: 27
+- rank: 3
+  family: dense
+  target: binary_deeplab_drive
+  relative_cost_score: 10800
+  basis: DRIVE is tiny; 9 methods x 3 seeds.
+  manifest: configs/dense/dense_prediction_manifest.yaml
+  dataset: drive
+  backbone_or_pipeline: deeplab_mobilenet_v3
+  epochs: 100
+  batch_size: 8
+  method_count: 9
+  run_count: 27
+- rank: 4
+  family: classification
+  target: table_09
+  relative_cost_score: 17078
+  basis: Oxford-IIIT Pet, ResNet50, 10 epochs.
+  manifest: configs/paper/cnn_three_seed_manifest.yaml
+  dataset: oxford_iiit_pet
+  backbone_or_pipeline: resnet50
+  epochs: 10
+  batch_size: 128
+  method_count: 9
+  run_count: 27
+- rank: 5
+  family: classification
+  target: table_12
+  relative_cost_score: 18630
+  basis: Oxford-IIIT Pet, EfficientNet-B0, 10 epochs.
+  manifest: configs/paper/cnn_three_seed_manifest.yaml
+  dataset: oxford_iiit_pet
+  backbone_or_pipeline: efficientnet_b0
+  epochs: 10
+  batch_size: 64
+  method_count: 9
+  run_count: 27
+- rank: 6
+  family: classification
+  target: figure_04
+  relative_cost_score: 31252
+  basis: FGVC-Aircraft, ResNet18, 10 epochs, 10 methods.
+  manifest: configs/paper/cnn_three_seed_manifest.yaml
+  dataset: fgvc_aircraft
+  backbone_or_pipeline: resnet18
+  epochs: 10
+  batch_size: 64
+  method_count: 10
+  run_count: 30
+- rank: 7
+  family: classification
+  target: table_14_15
+  relative_cost_score: 34289
+  basis: Caltech101, ResNet18, 10 epochs, 10 methods.
+  manifest: configs/paper/cnn_three_seed_manifest.yaml
+  dataset: caltech101
+  backbone_or_pipeline: resnet18
+  epochs: 10
+  batch_size: 64
+  method_count: 10
+  run_count: 30
+- rank: 8
+  family: classification
+  target: figure_01
+  relative_cost_score: 34289
+  basis: Caltech101, ResNet18, one method for 100 epochs.
+  manifest: configs/paper/cnn_three_seed_manifest.yaml
+  dataset: caltech101
+  backbone_or_pipeline: resnet18
+  epochs: 100
+  batch_size: 64
+  method_count: 1
+  run_count: 3
+- rank: 9
+  family: dense
+  target: semantic_pet_deeplab
+  relative_cost_score: 55200
+  basis: Oxford Pet semantic segmentation, 5 epochs, 5 methods.
+  manifest: configs/dense/dense_prediction_manifest.yaml
+  dataset: oxford_pet_segmentation
+  backbone_or_pipeline: deeplab_mobilenet_v3
+  epochs: 5
+  batch_size: 8
+  method_count: 5
+  run_count: 15
+- rank: 10
+  family: dense
+  target: binary_vit_pennfudan
+  relative_cost_score: 61200
+  basis: PennFudan is small; ViT dense pipeline, 100 epochs, 4 methods.
+  manifest: configs/dense/dense_prediction_manifest.yaml
+  dataset: pennfudan
+  backbone_or_pipeline: vit_b16_dense
+  epochs: 100
+  batch_size: 8
+  method_count: 4
+  run_count: 12
+- rank: 11
+  family: classification
+  target: table_06
+  relative_cost_score: 86062
+  basis: Flowers102, ResNet18, 100 epochs, 9 methods.
+  manifest: configs/paper/cnn_three_seed_manifest.yaml
+  dataset: flowers102
+  backbone_or_pipeline: resnet18
+  epochs: 100
+  batch_size: 64
+  method_count: 9
+  run_count: 27
+- rank: 12
+  family: dense
+  target: binary_deeplab_pennfudan
+  relative_cost_score: 91800
+  basis: PennFudan, DeepLab, 100 epochs, 9 methods.
+  manifest: configs/dense/dense_prediction_manifest.yaml
+  dataset: pennfudan
+  backbone_or_pipeline: deeplab_mobilenet_v3
+  epochs: 100
+  batch_size: 8
+  method_count: 9
+  run_count: 27
+- rank: 13
+  family: classification
+  target: table_03
+  relative_cost_score: 96938
+  basis: DTD, ResNet50, 100 epochs, 10 methods.
+  manifest: configs/paper/cnn_three_seed_manifest.yaml
+  dataset: dtd
+  backbone_or_pipeline: resnet50
+  epochs: 100
+  batch_size: 128
+  method_count: 10
+  run_count: 30
+- rank: 14
+  family: classification
+  target: table_04
+  relative_cost_score: 105188
+  basis: Flowers102, ResNet50, 100 epochs, 10 methods.
+  manifest: configs/paper/cnn_three_seed_manifest.yaml
+  dataset: flowers102
+  backbone_or_pipeline: resnet50
+  epochs: 100
+  batch_size: 128
+  method_count: 10
+  run_count: 30
+- rank: 15
+  family: classification
+  target: table_18_19
+  relative_cost_score: 139219
+  basis: EuroSAT, MobileNetV3-Small, 25 epochs, 5 methods.
+  manifest: configs/paper/cnn_three_seed_manifest.yaml
+  dataset: eurosat
+  backbone_or_pipeline: mobilenet_v3_small
+  epochs: 25
+  batch_size: 32
+  method_count: 5
+  run_count: 15
+- rank: 16
+  family: classification
+  target: table_07
+  relative_cost_score: 172125
+  basis: Flowers102, ResNet18, 100 epochs at batch size 32.
+  manifest: configs/paper/cnn_three_seed_manifest.yaml
+  dataset: flowers102
+  backbone_or_pipeline: resnet18
+  epochs: 100
+  batch_size: 32
+  method_count: 9
+  run_count: 27
+- rank: 17
+  family: dense
+  target: detection_pet_fasterrcnn
+  relative_cost_score: 176640
+  basis: Faster R-CNN detection is heavy despite one epoch and five methods.
+  manifest: configs/dense/dense_prediction_manifest.yaml
+  dataset: oxford_pet_detection
+  backbone_or_pipeline: fasterrcnn_mobilenet_v3_fpn
+  epochs: 1
+  batch_size: 1
+  method_count: 5
+  run_count: 15
+- rank: 18
+  family: classification
+  target: table_13
+  relative_cost_score: 186300
+  basis: Oxford-IIIT Pet, EfficientNet-B0, 100 epochs, 9 methods.
+  manifest: configs/paper/cnn_three_seed_manifest.yaml
+  dataset: oxford_iiit_pet
+  backbone_or_pipeline: efficientnet_b0
+  epochs: 100
+  batch_size: 64
+  method_count: 9
+  run_count: 27
+- rank: 19
+  family: classification
+  target: table_08
+  relative_cost_score: 339958
+  basis: SVHN is large; ResNet50, 10 epochs, 9 methods.
+  manifest: configs/paper/cnn_three_seed_manifest.yaml
+  dataset: svhn
+  backbone_or_pipeline: resnet50
+  epochs: 10
+  batch_size: 128
+  method_count: 9
+  run_count: 27
+- rank: 20
+  family: classification
+  target: table_11
+  relative_cost_score: 383484
+  basis: Food101 is large; EfficientNet-B0, 10 epochs, 9 methods.
+  manifest: configs/paper/cnn_three_seed_manifest.yaml
+  dataset: food101
+  backbone_or_pipeline: efficientnet_b0
+  epochs: 10
+  batch_size: 64
+  method_count: 9
+  run_count: 27
+- rank: 21
+  family: classification
+  target: table_10
+  relative_cost_score: 639141
+  basis: Food101 is large; ResNet18, batch size 32, 10 epochs, 9 methods.
+  manifest: configs/paper/cnn_three_seed_manifest.yaml
+  dataset: food101
+  backbone_or_pipeline: resnet18
+  epochs: 10
+  batch_size: 32
+  method_count: 9
+  run_count: 27

@@ -1,0 +1,222 @@
+schema_version: 2
+default_seeds:
+- 0
+- 1
+- 2
+common_args:
+  data_path: data
+  device: cuda
+  weights: DEFAULT
+  input_size: 224
+  imagenet_norm: true
+  imagenet_default_mean_and_std: true
+  update_freq: 1
+  deterministic: true
+  num_workers: 2
+  use_amp: true
+  pin_mem: true
+  dist_eval: false
+  final_test: true
+  save_history: true
+  save_ckpt: true
+  profile_efficiency: true
+  profile_batch_size: 16
+  measure_eval_latency: true
+  enable_wandb: false
+  val_ratio: 0.2
+method_presets:
+  dt1d:
+    label: DT1D-Adapter (HOSQ-Lite-C1-O4-Orth)
+    args:
+      tuning_method: dt
+      freeze_backbone: true
+      dt_detail_basis: orth
+      dt_detail_components: offset4
+      dt_contrast_split: 8
+      dt_axis: hw
+      dt_alpha_group: 16
+      dt_active_offsets: 1,2,4,8
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+      dt_use_bn: false
+      dt_cache_kernel: false
+      adapt_scale: 1.0
+      dt_project_l1: true
+  plain_axial:
+    label: Earlier Plain Axial Depthwise 1D
+    args:
+      tuning_method: plain_axial
+      freeze_backbone: true
+      axial_kernel_mode: unrestricted
+      axial_project_l1: false
+      dt_axis: hw
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+      dt_use_bn: false
+      adapt_scale: 1.0
+  direct_symmetric:
+    label: Direct Symmetric Axial
+    args:
+      tuning_method: plain_axial
+      freeze_backbone: true
+      axial_kernel_mode: direct_symmetric
+      axial_project_l1: false
+      dt_axis: hw
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+      dt_use_bn: false
+      adapt_scale: 1.0
+  reduced_symmetric:
+    label: Reduced Symmetric Axial
+    args:
+      tuning_method: plain_axial
+      freeze_backbone: true
+      axial_kernel_mode: reduced_symmetric
+      axial_project_l1: false
+      dt_axis: hw
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+      dt_use_bn: false
+      adapt_scale: 1.0
+  reviewer_routing:
+    label: Reviewer Axial Routing Control
+    args:
+      tuning_method: reviewer_routing
+      freeze_backbone: true
+      reviewer_order: 2
+      reviewer_dilations: 1,2,4
+      reviewer_group_size: 16
+      reviewer_shifted: true
+      reviewer_routing: learned_softmax
+      reviewer_temperature: 1.0
+      reviewer_normalize_l1: true
+      dt_axis: hw
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+      dt_use_bn: false
+      adapt_scale: 1.0
+all_cnn_methods:
+- dt1d
+- plain_axial
+- direct_symmetric
+- reduced_symmetric
+- reviewer_routing
+scope: dt1d_core_ablation
+description: 'Final-architecture core ablations for HOSQ-Lite-C1-O4-Orth: group-shared
+  coarse filtering, raw-vs-orthogonal O4 detail, O4-vs-O8 detail choice, optional
+  O4+O8 detail, and joint L1 projection.'
+ablation_category: core
+variant_order: &id001
+- group_shared_coarse
+- detail_offset4_raw
+- final_o4_orth
+- detail_offset8
+- detail_o4_o8_orth
+- without_l1_projection
+targets:
+  ablation_core_resnet18_dtd:
+    kind: ablation
+    dataset: dtd
+    backbone: resnet18
+    epochs: 10
+    batch_size: 64
+    methods:
+    - dt1d
+    execution_order_basis: Fastest-to-slowest by measured mean total training time
+      from the 3-seed DTD/ResNet-18 10-epoch ablation; unmeasured additions follow.
+    ablation_category: core
+    manuscript_tables:
+    - core_ablation
+    variants:
+      group_shared_coarse:
+        method_preset: dt1d
+        args:
+          dt_detail_components: none
+      detail_offset4_raw:
+        method_preset: dt1d
+        args:
+          dt_detail_basis: raw
+          dt_detail_components: offset4
+      final_o4_orth:
+        method_preset: dt1d
+        args:
+          dt_detail_basis: orth
+          dt_detail_components: offset4
+      detail_offset8:
+        method_preset: dt1d
+        args:
+          dt_detail_components: offset8
+          dt_detail_basis: orth
+      detail_o4_o8_orth:
+        method_preset: dt1d
+        args:
+          dt_detail_basis: orth
+          dt_detail_components: both
+      without_l1_projection:
+        method_preset: dt1d
+        args:
+          dt_project_l1: false
+    variant_order: *id001
+  ablation_core_resnet50_flowers102:
+    kind: ablation
+    dataset: flowers102
+    backbone: resnet50
+    epochs: 10
+    batch_size: 64
+    methods:
+    - dt1d
+    execution_order_basis: Fastest-to-slowest by measured mean total training time
+      from the 3-seed DTD/ResNet-18 10-epoch ablation; unmeasured additions follow.
+    ablation_category: core
+    manuscript_tables:
+    - core_ablation
+    variants:
+      group_shared_coarse:
+        method_preset: dt1d
+        args:
+          dt_detail_components: none
+      detail_offset4_raw:
+        method_preset: dt1d
+        args:
+          dt_detail_basis: raw
+          dt_detail_components: offset4
+      final_o4_orth:
+        method_preset: dt1d
+        args:
+          dt_detail_basis: orth
+          dt_detail_components: offset4
+      detail_offset8:
+        method_preset: dt1d
+        args:
+          dt_detail_components: offset8
+          dt_detail_basis: orth
+      detail_o4_o8_orth:
+        method_preset: dt1d
+        args:
+          dt_detail_basis: orth
+          dt_detail_components: both
+      without_l1_projection:
+        method_preset: dt1d
+        args:
+          dt_project_l1: false
+    variant_order: *id001

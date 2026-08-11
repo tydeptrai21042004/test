@@ -1,0 +1,22 @@
+rank,family,target,dataset,backbone_or_pipeline,epochs,batch_size,method_count,run_count,relative_cost_score,basis,manifest
+1,dense,binary_vit_drive,drive,vit_b16_dense,100,8,4,12,7200,DRIVE is tiny; 4 methods x 3 seeds despite 100 epochs.,configs/dense/dense_prediction_manifest.yaml
+2,classification,table_05,flowers102,resnet18,10,64,9,27,8606,"Flowers102, ResNet18, 10 epochs, 9 methods.",configs/paper/cnn_three_seed_manifest.yaml
+3,dense,binary_deeplab_drive,drive,deeplab_mobilenet_v3,100,8,9,27,10800,DRIVE is tiny; 9 methods x 3 seeds.,configs/dense/dense_prediction_manifest.yaml
+4,classification,table_09,oxford_iiit_pet,resnet50,10,128,9,27,17078,"Oxford-IIIT Pet, ResNet50, 10 epochs.",configs/paper/cnn_three_seed_manifest.yaml
+5,classification,table_12,oxford_iiit_pet,efficientnet_b0,10,64,9,27,18630,"Oxford-IIIT Pet, EfficientNet-B0, 10 epochs.",configs/paper/cnn_three_seed_manifest.yaml
+6,classification,figure_04,fgvc_aircraft,resnet18,10,64,10,30,31252,"FGVC-Aircraft, ResNet18, 10 epochs, 10 methods.",configs/paper/cnn_three_seed_manifest.yaml
+7,classification,table_14_15,caltech101,resnet18,10,64,10,30,34289,"Caltech101, ResNet18, 10 epochs, 10 methods.",configs/paper/cnn_three_seed_manifest.yaml
+8,classification,figure_01,caltech101,resnet18,100,64,1,3,34289,"Caltech101, ResNet18, one method for 100 epochs.",configs/paper/cnn_three_seed_manifest.yaml
+9,dense,semantic_pet_deeplab,oxford_pet_segmentation,deeplab_mobilenet_v3,5,8,5,15,55200,"Oxford Pet semantic segmentation, 5 epochs, 5 methods.",configs/dense/dense_prediction_manifest.yaml
+10,dense,binary_vit_pennfudan,pennfudan,vit_b16_dense,100,8,4,12,61200,"PennFudan is small; ViT dense pipeline, 100 epochs, 4 methods.",configs/dense/dense_prediction_manifest.yaml
+11,classification,table_06,flowers102,resnet18,100,64,9,27,86062,"Flowers102, ResNet18, 100 epochs, 9 methods.",configs/paper/cnn_three_seed_manifest.yaml
+12,dense,binary_deeplab_pennfudan,pennfudan,deeplab_mobilenet_v3,100,8,9,27,91800,"PennFudan, DeepLab, 100 epochs, 9 methods.",configs/dense/dense_prediction_manifest.yaml
+13,classification,table_03,dtd,resnet50,100,128,10,30,96938,"DTD, ResNet50, 100 epochs, 10 methods.",configs/paper/cnn_three_seed_manifest.yaml
+14,classification,table_04,flowers102,resnet50,100,128,10,30,105188,"Flowers102, ResNet50, 100 epochs, 10 methods.",configs/paper/cnn_three_seed_manifest.yaml
+15,classification,table_18_19,eurosat,mobilenet_v3_small,25,32,5,15,139219,"EuroSAT, MobileNetV3-Small, 25 epochs, 5 methods.",configs/paper/cnn_three_seed_manifest.yaml
+16,classification,table_07,flowers102,resnet18,100,32,9,27,172125,"Flowers102, ResNet18, 100 epochs at batch size 32.",configs/paper/cnn_three_seed_manifest.yaml
+17,dense,detection_pet_fasterrcnn,oxford_pet_detection,fasterrcnn_mobilenet_v3_fpn,1,1,5,15,176640,Faster R-CNN detection is heavy despite one epoch and five methods.,configs/dense/dense_prediction_manifest.yaml
+18,classification,table_13,oxford_iiit_pet,efficientnet_b0,100,64,9,27,186300,"Oxford-IIIT Pet, EfficientNet-B0, 100 epochs, 9 methods.",configs/paper/cnn_three_seed_manifest.yaml
+19,classification,table_08,svhn,resnet50,10,128,9,27,339958,"SVHN is large; ResNet50, 10 epochs, 9 methods.",configs/paper/cnn_three_seed_manifest.yaml
+20,classification,table_11,food101,efficientnet_b0,10,64,9,27,383484,"Food101 is large; EfficientNet-B0, 10 epochs, 9 methods.",configs/paper/cnn_three_seed_manifest.yaml
+21,classification,table_10,food101,resnet18,10,32,9,27,639141,"Food101 is large; ResNet18, batch size 32, 10 epochs, 9 methods.",configs/paper/cnn_three_seed_manifest.yaml

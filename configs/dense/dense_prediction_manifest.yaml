@@ -1,0 +1,186 @@
+version: 1
+official_seeds:
+- 0
+- 1
+- 2
+proposal:
+  method: dt
+  name: DT1D-Adapter
+  realization: HOSQ-Lite-C1-O4-Orth
+methods:
+  dt:
+    label: DT1D-Adapter (HOSQ-Lite-C1-O4-Orth)
+    args:
+      tuning_method: dt
+      dt_axis: hw
+      dt_alpha_group: 16
+      dt_active_offsets: 1,2,4,8
+      dt_detail_basis: orth
+      dt_detail_components: offset4
+      dt_contrast_split: 8
+      dt_project_l1: true
+      dt_gate_mode: learned
+      dt_use_pointwise: false
+      dt_padding: replicate
+      cache_dt1d: true
+  full:
+    label: Full fine-tuning
+    args:
+      tuning_method: full
+  linear:
+    label: Linear probing
+    args:
+      tuning_method: linear
+  head_only:
+    label: Head-only
+    args:
+      tuning_method: head_only
+  bitfit:
+    label: BitFit
+    args:
+      tuning_method: bitfit
+  conv_adapter:
+    label: Conv-Adapter
+    args:
+      tuning_method: conv_adapter
+      adapter_reduction: 4
+  residual_adapter:
+    label: Residual Adapter
+    args:
+      tuning_method: residual_adapter
+      adapter_reduction: 16
+  ssf:
+    label: SSF
+    args:
+      tuning_method: ssf
+  bam:
+    label: BAM
+    args:
+      tuning_method: bam
+      adapter_reduction: 16
+  lora_conv:
+    label: LoRA-Conv
+    args:
+      tuning_method: lora_conv
+      lora_rank: 4
+      lora_alpha: 1.0
+      lora_target: 1x1
+targets:
+  binary_vit_drive:
+    task: binary_segmentation
+    pipeline: vit_b16_dense
+    dataset: drive
+    data_subdir: DRIVE
+    num_classes: 1
+    input_size: 224
+    epochs: 100
+    batch_size: 8
+    methods:
+    - linear
+    - bitfit
+    - dt
+    - full
+    method_order_basis: Estimated fastest-to-slowest by trainable scope; actual wall
+      time depends on the dense task and hardware.
+  binary_deeplab_drive:
+    task: binary_segmentation
+    pipeline: deeplab_mobilenet_v3
+    dataset: drive
+    data_subdir: DRIVE
+    num_classes: 1
+    input_size: 224
+    epochs: 100
+    batch_size: 8
+    methods:
+    - linear
+    - bitfit
+    - ssf
+    - dt
+    - bam
+    - lora_conv
+    - residual_adapter
+    - conv_adapter
+    - full
+    method_order_basis: Estimated fastest-to-slowest by trainable scope; actual wall
+      time depends on the dense task and hardware.
+  semantic_pet_deeplab:
+    task: semantic_segmentation
+    pipeline: deeplab_mobilenet_v3
+    dataset: oxford_pet_segmentation
+    data_subdir: ''
+    num_classes: 3
+    input_size: 224
+    epochs: 5
+    batch_size: 8
+    methods:
+    - linear
+    - dt
+    - bam
+    - conv_adapter
+    - full
+    method_order_basis: Estimated fastest-to-slowest by trainable scope; actual wall
+      time depends on the dense task and hardware.
+  binary_vit_pennfudan:
+    task: binary_segmentation
+    pipeline: vit_b16_dense
+    dataset: pennfudan
+    data_subdir: PennFudanPed
+    num_classes: 1
+    input_size: 224
+    epochs: 100
+    batch_size: 8
+    methods:
+    - linear
+    - bitfit
+    - dt
+    - full
+    method_order_basis: Estimated fastest-to-slowest by trainable scope; actual wall
+      time depends on the dense task and hardware.
+  binary_deeplab_pennfudan:
+    task: binary_segmentation
+    pipeline: deeplab_mobilenet_v3
+    dataset: pennfudan
+    data_subdir: PennFudanPed
+    num_classes: 1
+    input_size: 224
+    epochs: 100
+    batch_size: 8
+    methods:
+    - linear
+    - bitfit
+    - ssf
+    - dt
+    - bam
+    - lora_conv
+    - residual_adapter
+    - conv_adapter
+    - full
+    method_order_basis: Estimated fastest-to-slowest by trainable scope; actual wall
+      time depends on the dense task and hardware.
+  detection_pet_fasterrcnn:
+    task: detection
+    pipeline: fasterrcnn_mobilenet_v3_fpn
+    dataset: oxford_pet_detection
+    data_subdir: ''
+    num_classes: 2
+    input_size: 320
+    epochs: 1
+    batch_size: 1
+    max_test_samples: 80
+    methods:
+    - head_only
+    - dt
+    - bam
+    - conv_adapter
+    - full
+    method_order_basis: Estimated fastest-to-slowest by trainable scope; actual wall
+      time depends on the dense task and hardware.
+target_order:
+- binary_vit_drive
+- binary_deeplab_drive
+- semantic_pet_deeplab
+- binary_vit_pennfudan
+- binary_deeplab_pennfudan
+- detection_pet_fasterrcnn
+description: Dense-prediction experiment manifest. Per-run YAMLs are generated under
+  the output directory at runtime.

@@ -1,0 +1,328 @@
+schema_version: 2
+scope: dt1d_fast_paper_ablation_24_unique_x2_x3
+default_seeds:
+- 0
+- 1
+- 2
+description: 24 unique final/core/hyperparameter/reviewer configurations. The canonical
+  final row is trained once and reused as the reviewer reference. Full DTD/ResNet-18
+  and Flowers102/EfficientNet-B0 settings, three independent seeds.
+common_args:
+  data_path: data
+  device: cuda
+  weights: DEFAULT
+  input_size: 224
+  imagenet_norm: true
+  imagenet_default_mean_and_std: true
+  train_aug: standard
+  update_freq: 1
+  deterministic: true
+  num_workers: 4
+  use_amp: true
+  pin_mem: true
+  dist_eval: false
+  final_test: true
+  save_history: false
+  save_ckpt: true
+  save_ckpt_freq: 10
+  save_ckpt_num: 1
+  profile_efficiency: true
+  profile_batch_size: 16
+  profile_warmup: 10
+  profile_iters: 30
+  measure_eval_latency: false
+  enable_wandb: false
+  val_ratio: 0.2
+  lr: 0.0003
+  min_lr: 1.0e-06
+  weight_decay: 0.0001
+  weight_decay_dt1d: 0.0
+  warmup_epochs: 0
+method_presets:
+  dt1d:
+    label: DT1D-Adapter (HOSQ-Lite-C1-O4-Orth)
+    args:
+      freeze_backbone: true
+      dt_axis: hw
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+      dt_use_bn: false
+      adapt_scale: 1.0
+      tuning_method: dt
+      dt_detail_basis: orth
+      dt_detail_components: offset4
+      dt_contrast_split: 8
+      dt_alpha_group: 16
+      dt_active_offsets: 1,2,4,8
+      dt_cache_kernel: false
+      dt_project_l1: true
+  plain_axial:
+    label: Earlier Plain Axial Depthwise 1D
+    args:
+      freeze_backbone: true
+      dt_axis: hw
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+      dt_use_bn: false
+      adapt_scale: 1.0
+      tuning_method: plain_axial
+      axial_kernel_mode: unrestricted
+      axial_project_l1: false
+  direct_symmetric:
+    label: Direct Symmetric Axial
+    args:
+      freeze_backbone: true
+      dt_axis: hw
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+      dt_use_bn: false
+      adapt_scale: 1.0
+      tuning_method: plain_axial
+      axial_kernel_mode: direct_symmetric
+      axial_project_l1: false
+  reduced_symmetric:
+    label: Reduced Symmetric Axial
+    args:
+      freeze_backbone: true
+      dt_axis: hw
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+      dt_use_bn: false
+      adapt_scale: 1.0
+      tuning_method: plain_axial
+      axial_kernel_mode: reduced_symmetric
+      axial_project_l1: false
+  reviewer_routing:
+    label: Reviewer Axial Routing Control
+    args:
+      freeze_backbone: true
+      dt_axis: hw
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+      dt_use_bn: false
+      adapt_scale: 1.0
+      tuning_method: reviewer_routing
+      reviewer_order: 2
+      reviewer_dilations: 1,2,4
+      reviewer_group_size: 16
+      reviewer_shifted: true
+      reviewer_routing: learned_softmax
+      reviewer_temperature: 1.0
+      reviewer_normalize_l1: true
+all_cnn_methods:
+- dt1d
+- plain_axial
+- direct_symmetric
+- reduced_symmetric
+- reviewer_routing
+targets:
+  paper_dtd_resnet18:
+    kind: ablation
+    manuscript_tables:
+    - paper_ablation_unique_24
+    dataset: dtd
+    backbone: resnet18
+    epochs: 10
+    batch_size: 64
+    methods:
+    - dt1d
+    variants: &id001
+      height_only:
+        method_preset: dt1d
+        args:
+          dt_axis: h
+      width_only:
+        method_preset: dt1d
+        args:
+          dt_axis: w
+      group_shared_coarse:
+        method_preset: dt1d
+        args:
+          dt_detail_components: none
+      group8:
+        method_preset: dt1d
+        args:
+          dt_alpha_group: 8
+          dt_contrast_split: 4
+      group32:
+        method_preset: dt1d
+        args:
+          dt_alpha_group: 32
+          dt_contrast_split: 16
+      coarse_offset1_only:
+        method_preset: dt1d
+        args:
+          dt_active_offsets: '1'
+      coarse_offsets_1_2:
+        method_preset: dt1d
+        args:
+          dt_active_offsets: 1,2
+      coarse_offsets_1_2_4:
+        method_preset: dt1d
+        args:
+          dt_active_offsets: 1,2,4
+      final_o4_orth:
+        method_preset: dt1d
+        args: {}
+      detail_offset4_raw:
+        method_preset: dt1d
+        args:
+          dt_detail_basis: raw
+          dt_detail_components: offset4
+      detail_offset8:
+        method_preset: dt1d
+        args:
+          dt_detail_basis: orth
+          dt_detail_components: offset8
+      detail_o4_o8_orth:
+        method_preset: dt1d
+        args:
+          dt_detail_basis: orth
+          dt_detail_components: both
+      without_l1_projection:
+        method_preset: dt1d
+        args:
+          dt_project_l1: false
+      without_learned_gate_fixed_001:
+        method_preset: dt1d
+        args:
+          dt_gate_mode: fixed
+          dt_gate_init: 0.01
+      with_pointwise:
+        method_preset: dt1d
+        args:
+          dt_use_pointwise: true
+      plain_axial_depthwise:
+        method_preset: plain_axial
+        args: {}
+      direct_symmetric_axial:
+        method_preset: direct_symmetric
+        args: {}
+      reduced_symmetric_axial:
+        method_preset: reduced_symmetric
+        args: {}
+      reduced_symmetric_l1_projected:
+        method_preset: reduced_symmetric
+        args:
+          axial_project_l1: true
+      routing_direct_symmetric_fixed_multi:
+        method_preset: reviewer_routing
+        args:
+          reviewer_shifted: false
+          reviewer_routing: fixed_average
+          reviewer_dilations: 1,2,4
+          reviewer_group_size: 16
+      routing_shifted_symmetric_fixed_multi:
+        method_preset: reviewer_routing
+        args:
+          reviewer_shifted: true
+          reviewer_routing: fixed_average
+          reviewer_dilations: 1,2,4
+          reviewer_group_size: 16
+      routing_shifted_unshared_fixed_multi:
+        method_preset: reviewer_routing
+        args:
+          reviewer_shifted: true
+          reviewer_routing: fixed_average
+          reviewer_dilations: 1,2,4
+          reviewer_group_size: 1
+      previous_style_routed_dt1d:
+        method_preset: reviewer_routing
+        args:
+          reviewer_shifted: true
+          reviewer_routing: learned_softmax
+          reviewer_dilations: 1,2,4
+          reviewer_group_size: 16
+      routing_shifted_shared_fixed_single:
+        method_preset: reviewer_routing
+        args:
+          reviewer_shifted: true
+          reviewer_routing: fixed_average
+          reviewer_dilations: '1'
+          reviewer_group_size: 16
+    variant_order:
+    - height_only
+    - width_only
+    - group_shared_coarse
+    - group8
+    - group32
+    - coarse_offset1_only
+    - coarse_offsets_1_2
+    - coarse_offsets_1_2_4
+    - final_o4_orth
+    - detail_offset4_raw
+    - detail_offset8
+    - detail_o4_o8_orth
+    - without_l1_projection
+    - without_learned_gate_fixed_001
+    - with_pointwise
+    - plain_axial_depthwise
+    - direct_symmetric_axial
+    - reduced_symmetric_axial
+    - reduced_symmetric_l1_projected
+    - routing_direct_symmetric_fixed_multi
+    - routing_shifted_symmetric_fixed_multi
+    - routing_shifted_unshared_fixed_multi
+    - previous_style_routed_dt1d
+    - routing_shifted_shared_fixed_single
+  paper_flowers102_efficientnetb0:
+    kind: ablation
+    manuscript_tables:
+    - paper_ablation_unique_24
+    dataset: flowers102
+    backbone: efficientnet_b0
+    epochs: 10
+    batch_size: 64
+    methods:
+    - dt1d
+    variants: *id001
+    variant_order:
+    - height_only
+    - width_only
+    - group_shared_coarse
+    - group8
+    - group32
+    - coarse_offset1_only
+    - coarse_offsets_1_2
+    - coarse_offsets_1_2_4
+    - final_o4_orth
+    - detail_offset4_raw
+    - detail_offset8
+    - detail_o4_o8_orth
+    - without_l1_projection
+    - without_learned_gate_fixed_001
+    - with_pointwise
+    - plain_axial_depthwise
+    - direct_symmetric_axial
+    - reduced_symmetric_axial
+    - reduced_symmetric_l1_projected
+    - routing_direct_symmetric_fixed_multi
+    - routing_shifted_symmetric_fixed_multi
+    - routing_shifted_unshared_fixed_multi
+    - previous_style_routed_dt1d
+    - routing_shifted_shared_fixed_single
+target_order:
+- paper_dtd_resnet18
+- paper_flowers102_efficientnetb0
+logical_table_note: The reviewer-requested final_o4_orth_reference is an alias of
+  final_o4_orth and must reuse the same three measurements; it is not retrained.
