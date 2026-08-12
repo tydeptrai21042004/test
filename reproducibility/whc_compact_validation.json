@@ -1,0 +1,53 @@
+{
+  "proposal": "WHC-Compact-DT1D-R124-P2-L1",
+  "base_support": [
+    1,
+    2,
+    4
+  ],
+  "base_kernel_size": 9,
+  "whc_p": 2,
+  "effective_kernel_size": 13,
+  "lambda_mode": "learned",
+  "lambda_scope": "block",
+  "lambda_init": 0.0,
+  "lambda_max": 0.5,
+  "joint_l1_projection": true,
+  "initial_mapping_max_abs_error_vs_compact_l1": 0.0,
+  "joint_l1_max_at_init": 1.0,
+  "lambda_gradient_abs_sum": 0.0043955338187515736,
+  "resnet18": {
+    "dt": {
+      "adapter_count": 8,
+      "adapter_params": 1448,
+      "functional_adapter_macs_224": 25589760,
+      "kernel_sizes": [
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ]
+    },
+    "whc_dt": {
+      "adapter_count": 8,
+      "adapter_params": 1216,
+      "functional_adapter_macs_224": 19568640,
+      "kernel_sizes": [
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13
+      ]
+    }
+  },
+  "adapter_param_reduction_pct_vs_dt": 16.022099447513813,
+  "adapter_mac_reduction_pct_vs_dt": 23.529411764705884
+}

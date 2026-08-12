@@ -263,7 +263,7 @@ def _adapter_for(method: str, channels: int, args) -> nn.Module:
             gate_init=0.01,
             padding_mode=args.dt_padding,
             contrast_split=args.dt_contrast_split,
-            use_pointwise=False,
+            use_pointwise=bool(args.dt_use_pointwise),
             cache_kernel=args.cache_dt1d,
             project_l1=args.whc_project_l1,
             whc_p=args.whc_p,

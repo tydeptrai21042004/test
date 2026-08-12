@@ -63,7 +63,7 @@ method_presets:
       whc_active_offsets: 1,2,4
       whc_detail_components: offset4
       whc_project_l1: true
-      whc_p: 1
+      whc_p: 2
       whc_lambda_mode: learned
       whc_lambda_scope: block
       whc_lambda_init: 0.0
@@ -75,18 +75,19 @@ scope: whc_compact_dt1d_ablation
 description: >-
   Ablation of WHC-Compact-DT1D. The final proposal keeps H+W, group size 16,
   support {1,2,4}, normalized radius-4 correction, learned gate 0.01, learned
-  normalized p=1 Hartley-cosine weighting with one scalar per block, joint L1
-  projection after fusion, no pointwise mixing, and fused K11 execution.
+  normalized p=2 Hartley-cosine weighting with one scalar per block, joint L1
+  projection after fusion, no pointwise mixing, and fused K13 execution.
 
 variant_order: &whc_order
   - canonical_dt1d_reference
   - previous_compact_no_projection
   - compact_l1_no_weight
-  - final_whc_p1
+  - final_whc_p2
   - without_l1_projection
   - fixed_lambda_025
   - axiswise_lambda
-  - p2_weight
+  - p1_weight
+  - p3_weight
   - p4_weight
   - base_only_no_psi4
   - paper_shift_sum
@@ -115,7 +116,7 @@ targets:
         args:
           whc_lambda_mode: "off"
           whc_lambda_init: 0.0
-      final_whc_p1:
+      final_whc_p2:
         method_preset: whc_dt1d
         args: {}
       without_l1_projection:
@@ -131,10 +132,14 @@ targets:
         method_preset: whc_dt1d
         args:
           whc_lambda_scope: axis
-      p2_weight:
+      p1_weight:
         method_preset: whc_dt1d
         args:
-          whc_p: 2
+          whc_p: 1
+      p3_weight:
+        method_preset: whc_dt1d
+        args:
+          whc_p: 3
       p4_weight:
         method_preset: whc_dt1d
         args:
@@ -172,7 +177,7 @@ targets:
         args:
           whc_lambda_mode: "off"
           whc_lambda_init: 0.0
-      final_whc_p1:
+      final_whc_p2:
         method_preset: whc_dt1d
         args: {}
       without_l1_projection:
@@ -188,10 +193,14 @@ targets:
         method_preset: whc_dt1d
         args:
           whc_lambda_scope: axis
-      p2_weight:
+      p1_weight:
         method_preset: whc_dt1d
         args:
-          whc_p: 2
+          whc_p: 1
+      p3_weight:
+        method_preset: whc_dt1d
+        args:
+          whc_p: 3
       p4_weight:
         method_preset: whc_dt1d
         args:

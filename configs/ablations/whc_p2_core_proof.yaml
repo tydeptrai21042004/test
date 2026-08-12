@@ -1,0 +1,171 @@
+schema_version: 2
+default_seeds: [0, 1, 2]
+common_args:
+  data_path: data
+  device: cuda
+  weights: DEFAULT
+  input_size: 224
+  imagenet_norm: true
+  imagenet_default_mean_and_std: true
+  update_freq: 1
+  deterministic: true
+  num_workers: 2
+  use_amp: true
+  pin_mem: true
+  dist_eval: false
+  final_test: true
+  save_history: true
+  save_ckpt: true
+  profile_efficiency: true
+  profile_batch_size: 16
+  profile_warmup: 20
+  profile_iters: 100
+  measure_eval_latency: true
+  enable_wandb: false
+  val_ratio: 0.2
+  lr: 0.005
+  min_lr: 0.000001
+  warmup_epochs: 0
+  weight_decay: 0.0001
+  weight_decay_dt1d: 0.0
+
+method_presets:
+  dt1d:
+    label: DT1D-Adapter previous reference
+    args:
+      tuning_method: dt
+      freeze_backbone: true
+      dt_axis: hw
+      dt_alpha_group: 16
+      dt_active_offsets: 1,2,4,8
+      dt_detail_basis: orth
+      dt_detail_components: offset4
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_contrast_split: 8
+      dt_project_l1: true
+      dt_use_pointwise: false
+      dt_cache_kernel: true
+      adapt_scale: 1.0
+  whc_p2:
+    label: WHC-Compact-DT1D final p=2
+    args:
+      tuning_method: whc_dt
+      freeze_backbone: true
+      dt_axis: hw
+      dt_alpha_group: 16
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_contrast_split: 8
+      dt_use_pointwise: false
+      dt_cache_kernel: true
+      adapt_scale: 1.0
+      whc_active_offsets: 1,2,4
+      whc_detail_components: offset4
+      whc_project_l1: true
+      whc_p: 2
+      whc_lambda_mode: learned
+      whc_lambda_scope: block
+      whc_lambda_init: 0.0
+      whc_lambda_max: 0.5
+      whc_shift_normalization: mean
+
+all_cnn_methods: [dt1d, whc_p2]
+scope: whc_p2_core_proof
+description: >-
+  Three-seed, two-dataset proof set for the final p=2 WHC-Compact-DT1D.
+  Variants directly answer the reviewer's requested component isolation while
+  keeping the run matrix compact enough for a main-paper ablation table.
+
+variant_order: &order
+  - previous_dt1d_reference
+  - direct_compact_symmetric_no_whc_shift
+  - final_whc_p2
+  - whc_p1
+  - whc_p3
+  - whc_p4
+  - without_l1_projection
+  - fixed_equal_average_lambda050
+  - unshared_coefficients_group1
+  - height_axis_only
+  - width_axis_only
+  - single_radius4
+  - fixed_residual_gate001
+  - with_pointwise_channel_mixing
+
+variants: &variants
+  previous_dt1d_reference:
+    method_preset: dt1d
+    args: {}
+  direct_compact_symmetric_no_whc_shift:
+    method_preset: whc_p2
+    args:
+      whc_lambda_mode: "off"
+      whc_lambda_init: 0.0
+  final_whc_p2:
+    method_preset: whc_p2
+    args: {}
+  whc_p1:
+    method_preset: whc_p2
+    args: {whc_p: 1}
+  whc_p3:
+    method_preset: whc_p2
+    args: {whc_p: 3}
+  whc_p4:
+    method_preset: whc_p2
+    args: {whc_p: 4}
+  without_l1_projection:
+    method_preset: whc_p2
+    args: {whc_project_l1: false}
+  fixed_equal_average_lambda050:
+    method_preset: whc_p2
+    args:
+      whc_lambda_mode: fixed
+      whc_lambda_init: 0.5
+  unshared_coefficients_group1:
+    method_preset: whc_p2
+    args: {dt_alpha_group: 1}
+  height_axis_only:
+    method_preset: whc_p2
+    args: {dt_axis: h}
+  width_axis_only:
+    method_preset: whc_p2
+    args: {dt_axis: w}
+  single_radius4:
+    method_preset: whc_p2
+    args: {whc_active_offsets: '4'}
+  fixed_residual_gate001:
+    method_preset: whc_p2
+    args:
+      dt_gate_mode: fixed
+      dt_gate_init: 0.01
+  with_pointwise_channel_mixing:
+    method_preset: whc_p2
+    args:
+      dt_use_pointwise: true
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+
+targets:
+  whc_p2_core_dtd_r18:
+    kind: ablation
+    dataset: dtd
+    backbone: resnet18
+    epochs: 10
+    batch_size: 64
+    methods: [whc_p2]
+    manuscript_tables: [whc_p2_core_ablation]
+    variants: *variants
+    variant_order: *order
+  whc_p2_core_flowers_b0:
+    kind: ablation
+    dataset: flowers102
+    backbone: efficientnet_b0
+    epochs: 10
+    batch_size: 64
+    methods: [whc_p2]
+    manuscript_tables: [whc_p2_core_ablation]
+    variants: *variants
+    variant_order: *order

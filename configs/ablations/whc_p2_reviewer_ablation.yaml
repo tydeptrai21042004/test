@@ -1,0 +1,285 @@
+schema_version: 2
+default_seeds: [0, 1, 2]
+common_args:
+  data_path: data
+  device: cuda
+  weights: DEFAULT
+  input_size: 224
+  imagenet_norm: true
+  imagenet_default_mean_and_std: true
+  update_freq: 1
+  deterministic: true
+  num_workers: 2
+  use_amp: true
+  pin_mem: true
+  dist_eval: false
+  final_test: true
+  save_history: true
+  save_ckpt: true
+  profile_efficiency: true
+  profile_batch_size: 16
+  profile_warmup: 20
+  profile_iters: 100
+  measure_eval_latency: true
+  enable_wandb: false
+  val_ratio: 0.2
+  lr: 0.005
+  min_lr: 0.000001
+  warmup_epochs: 0
+  weight_decay: 0.0001
+  weight_decay_dt1d: 0.0
+
+method_presets:
+  dt1d:
+    label: DT1D-Adapter (previous canonical)
+    args:
+      tuning_method: dt
+      freeze_backbone: true
+      dt_axis: hw
+      dt_alpha_group: 16
+      dt_active_offsets: 1,2,4,8
+      dt_detail_basis: orth
+      dt_detail_components: offset4
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_contrast_split: 8
+      dt_project_l1: true
+      dt_use_pointwise: false
+      dt_cache_kernel: true
+      adapt_scale: 1.0
+
+  whc_p2:
+    label: WHC-Compact-DT1D (final p=2)
+    args:
+      tuning_method: whc_dt
+      freeze_backbone: true
+      dt_axis: hw
+      dt_alpha_group: 16
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_contrast_split: 8
+      dt_use_pointwise: false
+      dt_cache_kernel: true
+      adapt_scale: 1.0
+      whc_active_offsets: 1,2,4
+      whc_detail_components: offset4
+      whc_project_l1: true
+      whc_p: 2
+      whc_lambda_mode: learned
+      whc_lambda_scope: block
+      whc_lambda_init: 0.0
+      whc_lambda_max: 0.5
+      whc_shift_normalization: mean
+
+  plain_axial:
+    label: Earlier plain axial depthwise 1D
+    args:
+      tuning_method: plain_axial
+      freeze_backbone: true
+      axial_kernel_mode: unrestricted
+      axial_project_l1: false
+      dt_axis: hw
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      adapt_scale: 1.0
+
+  direct_symmetric:
+    label: Direct symmetric axial control
+    args:
+      tuning_method: plain_axial
+      freeze_backbone: true
+      axial_kernel_mode: direct_symmetric
+      axial_project_l1: true
+      dt_axis: hw
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      adapt_scale: 1.0
+
+  reviewer_routing:
+    label: Previous-style shifted/routed control
+    args:
+      tuning_method: reviewer_routing
+      freeze_backbone: true
+      reviewer_order: 2
+      reviewer_dilations: 1,2,4
+      reviewer_group_size: 16
+      reviewer_shifted: true
+      reviewer_routing: learned_softmax
+      reviewer_temperature: 1.0
+      reviewer_normalize_l1: true
+      dt_axis: hw
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_use_pointwise: false
+      adapt_scale: 1.0
+
+all_cnn_methods: [dt1d, whc_p2, plain_axial, direct_symmetric, reviewer_routing]
+scope: whc_p2_reviewer_ablation
+description: >-
+  Reviewer-driven ablation for the final p=2 WHC-Compact-DT1D. The design
+  isolates the WHC shift weighting, p sensitivity, coefficient sharing,
+  H/W axes, one-radius versus multi-radius support, learned versus fixed
+  residual gate, optional pointwise mixing, L1 projection, channel-specific
+  psi4 correction, and previous-version/routing controls. All primary results
+  use the test checkpoint selected by validation accuracy and seeds 0,1,2.
+ablation_category: reviewer_requested_whc_p2
+
+variant_order: &whc_p2_order
+  - earlier_plain_axial_depthwise
+  - previous_dt1d_reference
+  - direct_symmetric_control
+  - direct_compact_symmetric_no_whc_shift
+  - final_whc_p2
+  - whc_p1
+  - whc_p3
+  - whc_p4
+  - without_l1_projection
+  - fixed_equal_average_lambda050
+  - fixed_lambda025
+  - axiswise_lambda
+  - unshared_coefficients_group1
+  - height_axis_only
+  - width_axis_only
+  - single_radius4
+  - fixed_residual_gate001
+  - with_pointwise_channel_mixing
+  - base_only_no_psi4
+  - paper_shift_sum
+  - previous_style_learned_softmax_routing
+  - previous_style_fixed_average_routing
+  - previous_style_single_dilation
+
+variants_template: &whc_p2_variants
+  earlier_plain_axial_depthwise:
+    method_preset: plain_axial
+    args: {}
+  previous_dt1d_reference:
+    method_preset: dt1d
+    args: {}
+  direct_symmetric_control:
+    method_preset: direct_symmetric
+    args: {}
+  direct_compact_symmetric_no_whc_shift:
+    method_preset: whc_p2
+    args:
+      whc_lambda_mode: "off"
+      whc_lambda_init: 0.0
+  final_whc_p2:
+    method_preset: whc_p2
+    args: {}
+  whc_p1:
+    method_preset: whc_p2
+    args:
+      whc_p: 1
+  whc_p3:
+    method_preset: whc_p2
+    args:
+      whc_p: 3
+  whc_p4:
+    method_preset: whc_p2
+    args:
+      whc_p: 4
+  without_l1_projection:
+    method_preset: whc_p2
+    args:
+      whc_project_l1: false
+  fixed_equal_average_lambda050:
+    method_preset: whc_p2
+    args:
+      whc_lambda_mode: fixed
+      whc_lambda_init: 0.5
+  fixed_lambda025:
+    method_preset: whc_p2
+    args:
+      whc_lambda_mode: fixed
+      whc_lambda_init: 0.25
+  axiswise_lambda:
+    method_preset: whc_p2
+    args:
+      whc_lambda_scope: axis
+  unshared_coefficients_group1:
+    method_preset: whc_p2
+    args:
+      dt_alpha_group: 1
+  height_axis_only:
+    method_preset: whc_p2
+    args:
+      dt_axis: h
+  width_axis_only:
+    method_preset: whc_p2
+    args:
+      dt_axis: w
+  single_radius4:
+    method_preset: whc_p2
+    args:
+      whc_active_offsets: '4'
+  fixed_residual_gate001:
+    method_preset: whc_p2
+    args:
+      dt_gate_mode: fixed
+      dt_gate_init: 0.01
+  with_pointwise_channel_mixing:
+    method_preset: whc_p2
+    args:
+      dt_use_pointwise: true
+      dt_pw_ratio: 32
+      dt_pw_groups: 4
+  base_only_no_psi4:
+    method_preset: whc_p2
+    args:
+      whc_detail_components: none
+  paper_shift_sum:
+    method_preset: whc_p2
+    args:
+      whc_shift_normalization: paper
+  previous_style_learned_softmax_routing:
+    method_preset: reviewer_routing
+    args:
+      reviewer_shifted: true
+      reviewer_routing: learned_softmax
+      reviewer_dilations: 1,2,4
+      reviewer_group_size: 16
+  previous_style_fixed_average_routing:
+    method_preset: reviewer_routing
+    args:
+      reviewer_shifted: true
+      reviewer_routing: fixed_average
+      reviewer_dilations: 1,2,4
+      reviewer_group_size: 16
+  previous_style_single_dilation:
+    method_preset: reviewer_routing
+    args:
+      reviewer_shifted: true
+      reviewer_routing: fixed_average
+      reviewer_dilations: '1'
+      reviewer_group_size: 16
+
+targets:
+  whc_p2_reviewer_dtd_r18:
+    kind: ablation
+    dataset: dtd
+    backbone: resnet18
+    epochs: 10
+    batch_size: 64
+    methods: [whc_p2]
+    manuscript_tables: [whc_p2_reviewer_ablation]
+    variants: *whc_p2_variants
+    variant_order: *whc_p2_order
+
+  whc_p2_reviewer_flowers_b0:
+    kind: ablation
+    dataset: flowers102
+    backbone: efficientnet_b0
+    epochs: 10
+    batch_size: 64
+    methods: [whc_p2]
+    manuscript_tables: [whc_p2_reviewer_ablation]
+    variants: *whc_p2_variants
+    variant_order: *whc_p2_order

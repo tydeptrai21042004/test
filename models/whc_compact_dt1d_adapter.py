@@ -7,7 +7,7 @@ Final proposal defaults
 * group-shared symmetric base support {1,2,4},
 * normalized radius-4 channel correction,
 * learned residual gate initialized at 0.01,
-* normalized p=1 Hartley-cosine kernel weighting with one learned scalar per
+* normalized p=2 Hartley-cosine kernel weighting with one learned scalar per
   adapter block,
 * joint H/W L1 projection after weighting,
 * no pointwise channel mixing,
@@ -29,7 +29,7 @@ non-zero gradient from the first optimization step.
 Ablation controls are intentionally exposed by the constructor:
 * whc_lambda_mode: learned | fixed | off
 * whc_lambda_scope: block | axis
-* whc_p: positive integer shift (p=1 is the final proposal)
+* whc_p: positive integer shift (p=2 is the final proposal)
 * active_offsets: support ablation (final: 1,2,4)
 * detail_components: offset4 | none
 * project_l1: projection ablation
@@ -61,7 +61,7 @@ class WHCCompactDT1DAdapter(DT1DAdapter):
     """
 
     method_name = "WHC-Compact-DT1D"
-    proposal_name = "WHC-Compact-DT1D-R124-P1-L1"
+    proposal_name = "WHC-Compact-DT1D-R124-P2-L1"
     fixed_final_offsets = (1, 2, 4)
 
     def __init__(
@@ -84,7 +84,7 @@ class WHCCompactDT1DAdapter(DT1DAdapter):
         use_bn: bool = False,
         cache_kernel: bool = False,
         project_l1: bool = True,
-        whc_p: int = 1,
+        whc_p: int = 2,
         whc_lambda_mode: str = "learned",
         whc_lambda_scope: str = "block",
         whc_lambda_init: float = 0.0,
