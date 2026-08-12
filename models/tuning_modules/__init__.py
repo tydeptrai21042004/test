@@ -27,6 +27,12 @@ def set_tuning_config(tuning_method, args):
         "compact-dt": "compact_dt",
         "compact_dt1d": "compact_dt",
         "compact-dt1d": "compact_dt",
+        "whc_dt": "whc_dt",
+        "whc-dt": "whc_dt",
+        "whc_compact_dt": "whc_dt",
+        "whc-compact-dt": "whc_dt",
+        "whc_compact_dt1d": "whc_dt",
+        "whc-compact-dt1d": "whc_dt",
         "bam_adapter": "bam",
         "bam-tuning": "bam",
         "bam_tuning": "bam",
@@ -94,6 +100,30 @@ def set_tuning_config(tuning_method, args):
             "cache_kernel": getattr(args, "dt_cache_kernel", False),
             "project_l1": False,
             "effective_kernel_size": 9,
+        }
+
+    if tm == "whc_dt":
+        return {
+            "method": "whc_dt",
+            "axis": getattr(args, "dt_axis", "hw"),
+            "alpha_group": getattr(args, "dt_alpha_group", 16),
+            "residual_scale": getattr(args, "adapt_scale", 1.0),
+            "gate_init": getattr(args, "dt_gate_init", 0.01),
+            "gate_mode": getattr(args, "dt_gate_mode", "learned"),
+            "padding_mode": getattr(args, "dt_padding", "replicate"),
+            "detail_basis": "orth",
+            "detail_components": getattr(args, "whc_detail_components", "offset4"),
+            "contrast_split": getattr(args, "dt_contrast_split", 8),
+            "active_offsets": getattr(args, "whc_active_offsets", "1,2,4"),
+            "use_pointwise": False,
+            "cache_kernel": getattr(args, "dt_cache_kernel", False),
+            "project_l1": getattr(args, "whc_project_l1", True),
+            "whc_p": getattr(args, "whc_p", 1),
+            "whc_lambda_mode": getattr(args, "whc_lambda_mode", "learned"),
+            "whc_lambda_scope": getattr(args, "whc_lambda_scope", "block"),
+            "whc_lambda_init": getattr(args, "whc_lambda_init", 0.0),
+            "whc_lambda_max": getattr(args, "whc_lambda_max", 0.5),
+            "whc_shift_normalization": getattr(args, "whc_shift_normalization", "mean"),
         }
 
     if tm == "plain_axial":

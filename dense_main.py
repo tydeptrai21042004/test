@@ -75,6 +75,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=[
             "dt",
             "compact_dt",
+            "whc_dt",
             "plain_axial",
             "full",
             "linear",
@@ -104,6 +105,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--dt_contrast_split", type=int, default=8)
     parser.add_argument("--dt_use_pointwise", type=str2bool, default=False)
     parser.add_argument("--dt_project_l1", type=str2bool, default=True)
+    parser.add_argument("--whc_p", type=int, default=1)
+    parser.add_argument("--whc_lambda_mode", choices=["learned", "fixed", "off"], default="learned")
+    parser.add_argument("--whc_lambda_scope", choices=["block", "axis"], default="block")
+    parser.add_argument("--whc_lambda_init", type=float, default=0.0)
+    parser.add_argument("--whc_lambda_max", type=float, default=0.5)
+    parser.add_argument("--whc_shift_normalization", choices=["mean", "paper"], default="mean")
+    parser.add_argument("--whc_active_offsets", default="1,2,4")
+    parser.add_argument("--whc_detail_components", choices=["offset4", "none"], default="offset4")
+    parser.add_argument("--whc_project_l1", type=str2bool, default=True)
     parser.add_argument("--cache_dt1d", type=str2bool, default=True)
     parser.add_argument("--axial_kernel_mode", choices=["unrestricted", "direct_symmetric", "reduced_symmetric"], default="unrestricted")
     parser.add_argument("--axial_project_l1", type=str2bool, default=False)

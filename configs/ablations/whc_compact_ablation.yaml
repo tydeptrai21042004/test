@@ -1,0 +1,207 @@
+schema_version: 2
+default_seeds: [0, 1, 2]
+common_args:
+  data_path: data
+  device: cuda
+  weights: DEFAULT
+  input_size: 224
+  imagenet_norm: true
+  imagenet_default_mean_and_std: true
+  update_freq: 1
+  deterministic: true
+  num_workers: 2
+  use_amp: true
+  pin_mem: true
+  dist_eval: false
+  final_test: true
+  save_history: true
+  save_ckpt: true
+  profile_efficiency: true
+  profile_batch_size: 16
+  profile_warmup: 10
+  profile_iters: 50
+  measure_eval_latency: true
+  enable_wandb: false
+  val_ratio: 0.2
+  lr: 0.005
+  weight_decay: 0.0001
+  weight_decay_dt1d: 0.0
+
+method_presets:
+  dt1d:
+    label: DT1D-Adapter (canonical reference)
+    args:
+      tuning_method: dt
+      freeze_backbone: true
+      dt_axis: hw
+      dt_alpha_group: 16
+      dt_active_offsets: 1,2,4,8
+      dt_detail_basis: orth
+      dt_detail_components: offset4
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_contrast_split: 8
+      dt_project_l1: true
+      dt_use_pointwise: false
+      dt_cache_kernel: true
+      adapt_scale: 1.0
+
+  whc_dt1d:
+    label: WHC-Compact-DT1D
+    args:
+      tuning_method: whc_dt
+      freeze_backbone: true
+      dt_axis: hw
+      dt_alpha_group: 16
+      dt_gate_init: 0.01
+      dt_gate_mode: learned
+      dt_padding: replicate
+      dt_contrast_split: 8
+      dt_cache_kernel: true
+      adapt_scale: 1.0
+      whc_active_offsets: 1,2,4
+      whc_detail_components: offset4
+      whc_project_l1: true
+      whc_p: 1
+      whc_lambda_mode: learned
+      whc_lambda_scope: block
+      whc_lambda_init: 0.0
+      whc_lambda_max: 0.5
+      whc_shift_normalization: mean
+
+all_cnn_methods: [dt1d, whc_dt1d]
+scope: whc_compact_dt1d_ablation
+description: >-
+  Ablation of WHC-Compact-DT1D. The final proposal keeps H+W, group size 16,
+  support {1,2,4}, normalized radius-4 correction, learned gate 0.01, learned
+  normalized p=1 Hartley-cosine weighting with one scalar per block, joint L1
+  projection after fusion, no pointwise mixing, and fused K11 execution.
+
+variant_order: &whc_order
+  - canonical_dt1d_reference
+  - previous_compact_no_projection
+  - compact_l1_no_weight
+  - final_whc_p1
+  - without_l1_projection
+  - fixed_lambda_025
+  - axiswise_lambda
+  - p2_weight
+  - p4_weight
+  - base_only_no_psi4
+  - paper_shift_sum
+
+targets:
+  whc_ablation_dtd_r18:
+    kind: ablation
+    dataset: dtd
+    backbone: resnet18
+    epochs: 10
+    batch_size: 64
+    methods: [whc_dt1d]
+    manuscript_tables: [whc_compact_ablation]
+    variants:
+      canonical_dt1d_reference:
+        method_preset: dt1d
+        args: {}
+      previous_compact_no_projection:
+        method_preset: whc_dt1d
+        args:
+          whc_lambda_mode: "off"
+          whc_lambda_init: 0.0
+          whc_project_l1: false
+      compact_l1_no_weight:
+        method_preset: whc_dt1d
+        args:
+          whc_lambda_mode: "off"
+          whc_lambda_init: 0.0
+      final_whc_p1:
+        method_preset: whc_dt1d
+        args: {}
+      without_l1_projection:
+        method_preset: whc_dt1d
+        args:
+          whc_project_l1: false
+      fixed_lambda_025:
+        method_preset: whc_dt1d
+        args:
+          whc_lambda_mode: fixed
+          whc_lambda_init: 0.25
+      axiswise_lambda:
+        method_preset: whc_dt1d
+        args:
+          whc_lambda_scope: axis
+      p2_weight:
+        method_preset: whc_dt1d
+        args:
+          whc_p: 2
+      p4_weight:
+        method_preset: whc_dt1d
+        args:
+          whc_p: 4
+      base_only_no_psi4:
+        method_preset: whc_dt1d
+        args:
+          whc_detail_components: none
+      paper_shift_sum:
+        method_preset: whc_dt1d
+        args:
+          whc_shift_normalization: paper
+    variant_order: *whc_order
+
+  whc_ablation_flowers_b0:
+    kind: ablation
+    dataset: flowers102
+    backbone: efficientnet_b0
+    epochs: 10
+    batch_size: 64
+    methods: [whc_dt1d]
+    manuscript_tables: [whc_compact_ablation]
+    variants:
+      canonical_dt1d_reference:
+        method_preset: dt1d
+        args: {}
+      previous_compact_no_projection:
+        method_preset: whc_dt1d
+        args:
+          whc_lambda_mode: "off"
+          whc_lambda_init: 0.0
+          whc_project_l1: false
+      compact_l1_no_weight:
+        method_preset: whc_dt1d
+        args:
+          whc_lambda_mode: "off"
+          whc_lambda_init: 0.0
+      final_whc_p1:
+        method_preset: whc_dt1d
+        args: {}
+      without_l1_projection:
+        method_preset: whc_dt1d
+        args:
+          whc_project_l1: false
+      fixed_lambda_025:
+        method_preset: whc_dt1d
+        args:
+          whc_lambda_mode: fixed
+          whc_lambda_init: 0.25
+      axiswise_lambda:
+        method_preset: whc_dt1d
+        args:
+          whc_lambda_scope: axis
+      p2_weight:
+        method_preset: whc_dt1d
+        args:
+          whc_p: 2
+      p4_weight:
+        method_preset: whc_dt1d
+        args:
+          whc_p: 4
+      base_only_no_psi4:
+        method_preset: whc_dt1d
+        args:
+          whc_detail_components: none
+      paper_shift_sum:
+        method_preset: whc_dt1d
+        args:
+          whc_shift_normalization: paper
+    variant_order: *whc_order

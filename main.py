@@ -85,7 +85,7 @@ def get_args_parser():
         type=str,
         default="dt",
         help=(
-            "full | linear | prompt | conv | adapter | dt | compact_dt | aai_dt | plain_axial | reviewer_routing | "
+            "full | linear | prompt | conv | adapter | dt | compact_dt | whc_dt | aai_dt | plain_axial | reviewer_routing | "
             "bam | residual | ssf | lora_conv | bitfit | sidetune"
         ),
     )
@@ -126,6 +126,37 @@ def get_args_parser():
         type=str2bool,
         default=True,
         help="Jointly project the enabled axial kernels to per-channel L1 norm <= 1.",
+    )
+
+    # WHC-Compact-DT1D controls. Final proposal defaults are deliberately
+    # separate from --dt_* so ablations do not silently alter canonical DT1D.
+    parser.add_argument("--whc_p", type=int, default=1, help="Hartley-cosine shift p (final: 1).")
+    parser.add_argument(
+        "--whc_lambda_mode", type=str, default="learned",
+        choices=["learned", "fixed", "off"],
+        help="Weighted-kernel strength: learned scalar, fixed scalar, or disabled ablation.",
+    )
+    parser.add_argument(
+        "--whc_lambda_scope", type=str, default="block", choices=["block", "axis"],
+        help="Use one lambda per adapter block (final) or one per enabled axis (ablation).",
+    )
+    parser.add_argument("--whc_lambda_init", type=float, default=0.0)
+    parser.add_argument("--whc_lambda_max", type=float, default=0.5)
+    parser.add_argument(
+        "--whc_shift_normalization", type=str, default="mean", choices=["mean", "paper"],
+        help="mean = 0.5(S_-p+S_+p) final normalized version; paper = unscaled shift sum ablation.",
+    )
+    parser.add_argument(
+        "--whc_active_offsets", type=str, default="1,2,4",
+        help="Shared base support for WHC-DT1D (final: 1,2,4).",
+    )
+    parser.add_argument(
+        "--whc_detail_components", type=str, default="offset4", choices=["offset4", "none"],
+        help="Radius-4 channel correction (final) or base-only ablation.",
+    )
+    parser.add_argument(
+        "--whc_project_l1", type=str2bool, default=True,
+        help="Apply joint H/W L1 projection after weighted-kernel fusion (final: True).",
     )
 
     # AAI-DT1D (new proposal) controls.  All remaining kernel options reuse the
@@ -310,6 +341,12 @@ def canonicalize_args(args):
         "compact-dt": "compact_dt",
         "compact_dt1d": "compact_dt",
         "compact-dt1d": "compact_dt",
+        "whc_dt": "whc_dt",
+        "whc-dt": "whc_dt",
+        "whc_compact_dt": "whc_dt",
+        "whc-compact-dt": "whc_dt",
+        "whc_compact_dt1d": "whc_dt",
+        "whc-compact-dt1d": "whc_dt",
         "aai_dt": "aai_dt",
         "aai-dt": "aai_dt",
         "aai_dt1d": "aai_dt",
@@ -341,7 +378,7 @@ def canonicalize_args(args):
     if args.tuning_method == "full":
         args.freeze_backbone = False
     elif args.tuning_method in (
-        "linear", "conv", "adapter", "dt", "compact_dt", "aai_dt", "plain_axial", "reviewer_routing", "bam",
+        "linear", "conv", "adapter", "dt", "compact_dt", "whc_dt", "aai_dt", "plain_axial", "reviewer_routing", "bam",
         "residual", "ssf", "lora_conv", "bitfit", "sidetune",
     ):
         args.freeze_backbone = True
@@ -729,6 +766,38 @@ def _add_adapters(model_backbone: nn.Module, args):
 
         _attach_hook_adapters(model_backbone, args, make_adapter)
 
+    elif method == "whc_dt":
+        from models.whc_compact_dt1d_adapter import WHCCompactDT1DAdapter
+
+        def make_adapter(ch):
+            return WHCCompactDT1DAdapter(
+                C=ch,
+                axis=args.dt_axis,
+                alpha_group=args.dt_alpha_group,
+                residual_scale=args.adapt_scale,
+                gate_init=args.dt_gate_init,
+                gate_mode=args.dt_gate_mode,
+                padding_mode=args.dt_padding,
+                contrast_split=args.dt_contrast_split,
+                detail_basis="orth",
+                detail_components=args.whc_detail_components,
+                active_offsets=args.whc_active_offsets,
+                use_pointwise=False,
+                pointwise_ratio=args.dt_pw_ratio,
+                pointwise_groups=args.dt_pw_groups,
+                use_bn=False,
+                cache_kernel=args.dt_cache_kernel,
+                project_l1=args.whc_project_l1,
+                whc_p=args.whc_p,
+                whc_lambda_mode=args.whc_lambda_mode,
+                whc_lambda_scope=args.whc_lambda_scope,
+                whc_lambda_init=args.whc_lambda_init,
+                whc_lambda_max=args.whc_lambda_max,
+                whc_shift_normalization=args.whc_shift_normalization,
+            )
+
+        _attach_hook_adapters(model_backbone, args, make_adapter)
+
     elif method == "aai_dt":
         from models.aai_dt1d_adapter import AAIDT1DAdapter
 
@@ -999,7 +1068,7 @@ def build_model_for_experiment(args, clip_visual=None, clip_feat_dim=None):
         model = CLIPLinearProbe(clip_visual, int(clip_feat_dim), args.nb_classes, freeze_backbone=bool(args.freeze_backbone))
         return model, set()
 
-    tv_methods = ("full", "linear", "conv", "adapter", "dt", "compact_dt", "aai_dt", "plain_axial", "reviewer_routing", "bam", "residual", "ssf", "lora_conv", "bitfit", "sidetune")
+    tv_methods = ("full", "linear", "conv", "adapter", "dt", "compact_dt", "whc_dt", "aai_dt", "plain_axial", "reviewer_routing", "bam", "residual", "ssf", "lora_conv", "bitfit", "sidetune")
     if args.tuning_method in tv_methods:
         model_backbone = _build_torchvision_or_hub_backbone(args)
         if args.tuning_method == "sidetune":

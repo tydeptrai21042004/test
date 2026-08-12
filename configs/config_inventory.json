@@ -2,8 +2,8 @@
   "version": "1.6.0",
   "design": "compact manifest-only config package; per-run YAMLs are generated under outputs/_generated_configs at runtime",
   "counts": {
-    "files_under_configs": 11,
-    "yaml_manifests": 7,
+    "files_under_configs": 12,
+    "yaml_manifests": 8,
     "limit_requested": 98
   },
   "runtime_materialization": {
@@ -20,7 +20,8 @@
     "needed_ablation": "configs/ablations/needed_ablation.yaml",
     "reviewer_requested_ablation": "configs/ablations/reviewer_requested_ablation.yaml",
     "experiment_order": "configs/run_order/experiments_fastest_to_slowest.yaml",
-    "fast_paper_ablation": "configs/ablations/fast_paper_ablation.yaml"
+    "fast_paper_ablation": "configs/ablations/fast_paper_ablation.yaml",
+    "whc_compact_ablation": "configs/ablations/whc_compact_ablation.yaml"
   },
   "canonical_proposal": {
     "name": "DT1D-Adapter (HOSQ-Lite-C1-O4-Orth)",

@@ -47,6 +47,12 @@ def _normalize_tuning_method(tuning_method: str) -> str:
         "compact-dt": "compact_dt",
         "compact_dt1d": "compact_dt",
         "compact-dt1d": "compact_dt",
+        "whc_dt": "whc_dt",
+        "whc-dt": "whc_dt",
+        "whc_compact_dt": "whc_dt",
+        "whc-compact-dt": "whc_dt",
+        "whc_compact_dt1d": "whc_dt",
+        "whc-compact-dt1d": "whc_dt",
 
         "residual_adapter": "residual",
         "residual_adapters": "residual",

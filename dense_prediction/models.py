@@ -13,6 +13,7 @@ from torchvision.models.segmentation import deeplabv3_mobilenet_v3_large
 
 from models.dt1d_adapter import DT1DAdapter
 from models.compact_dt1d_adapter import CompactDT1DAdapter
+from models.whc_compact_dt1d_adapter import WHCCompactDT1DAdapter
 from models.plain_axial_depthwise_adapter import PlainAxialDepthwiseAdapter
 from models.tuning_modules.bam_adapter import BAMAdapter
 from models.tuning_modules.lora_conv import LoRAConv2d, apply_lora_conv2d
@@ -250,6 +251,28 @@ def _adapter_for(method: str, channels: int, args) -> nn.Module:
             use_pointwise=False,
             cache_kernel=args.cache_dt1d,
         )
+    if method == "whc_dt":
+        return WHCCompactDT1DAdapter(
+            channels,
+            axis=args.dt_axis,
+            alpha_group=args.dt_alpha_group,
+            detail_basis="orth",
+            detail_components=args.whc_detail_components,
+            active_offsets=args.whc_active_offsets,
+            gate_mode=args.dt_gate_mode,
+            gate_init=0.01,
+            padding_mode=args.dt_padding,
+            contrast_split=args.dt_contrast_split,
+            use_pointwise=False,
+            cache_kernel=args.cache_dt1d,
+            project_l1=args.whc_project_l1,
+            whc_p=args.whc_p,
+            whc_lambda_mode=args.whc_lambda_mode,
+            whc_lambda_scope=args.whc_lambda_scope,
+            whc_lambda_init=args.whc_lambda_init,
+            whc_lambda_max=args.whc_lambda_max,
+            whc_shift_normalization=args.whc_shift_normalization,
+        )
     if method == "plain_axial":
         return PlainAxialDepthwiseAdapter(
             channels,
@@ -291,7 +314,7 @@ def _attach_feature_adapters(container: nn.Module, method: str, args) -> int:
 
 
 def _vit_adapter(method: str, channels: int, args) -> nn.Module | None:
-    if method in {"dt", "compact_dt", "plain_axial", "conv_adapter", "residual_adapter", "ssf", "bam"}:
+    if method in {"dt", "compact_dt", "whc_dt", "plain_axial", "conv_adapter", "residual_adapter", "ssf", "bam"}:
         return _adapter_for(method, channels, args)
     return None
 
@@ -311,7 +334,7 @@ def build_dense_model(args) -> nn.Module:
         )
         if method == "lora_conv":
             apply_lora_conv2d(model.backbone, r=args.lora_rank, alpha=args.lora_alpha, target=args.lora_target)
-        elif method in {"dt", "compact_dt", "plain_axial", "conv_adapter", "residual_adapter", "ssf", "bam"}:
+        elif method in {"dt", "compact_dt", "whc_dt", "plain_axial", "conv_adapter", "residual_adapter", "ssf", "bam"}:
             _attach_feature_adapters(model.backbone, method, args)
         model.dense_pipeline = pipeline
         return model
@@ -327,7 +350,7 @@ def build_dense_model(args) -> nn.Module:
 
     if pipeline == "fasterrcnn_mobilenet_v3_fpn":
         if getattr(args, "detector_variant", "mobilenet_v3_fpn") == "tiny":
-            adapter = _adapter_for(method, 32, args) if method in {"dt", "compact_dt", "plain_axial", "conv_adapter", "residual_adapter", "ssf", "bam"} else None
+            adapter = _adapter_for(method, 32, args) if method in {"dt", "compact_dt", "whc_dt", "plain_axial", "conv_adapter", "residual_adapter", "ssf", "bam"} else None
             model = TinyDetectionModel(int(args.num_classes), adapter=adapter)
             model.dense_pipeline = pipeline
             return model
@@ -341,7 +364,7 @@ def build_dense_model(args) -> nn.Module:
         )
         if method == "lora_conv":
             apply_lora_conv2d(model.backbone.body, r=args.lora_rank, alpha=args.lora_alpha, target=args.lora_target)
-        elif method in {"dt", "compact_dt", "plain_axial", "conv_adapter", "residual_adapter", "ssf", "bam"}:
+        elif method in {"dt", "compact_dt", "whc_dt", "plain_axial", "conv_adapter", "residual_adapter", "ssf", "bam"}:
             _attach_feature_adapters(model.backbone.body, method, args)
         model.dense_pipeline = pipeline
         return model
@@ -356,7 +379,7 @@ def _set_requires_grad(module: nn.Module, enabled: bool) -> None:
 
 def _enable_adapter_parameters(model: nn.Module) -> None:
     for module in model.modules():
-        if isinstance(module, (DT1DAdapter, CompactDT1DAdapter, PlainAxialDepthwiseAdapter, DenseConvAdapter, DenseResidualAdapter, SSF, BAMAdapter)):
+        if isinstance(module, (DT1DAdapter, CompactDT1DAdapter, WHCCompactDT1DAdapter, PlainAxialDepthwiseAdapter, DenseConvAdapter, DenseResidualAdapter, SSF, BAMAdapter)):
             _set_requires_grad(module, True)
         if isinstance(module, LoRAConv2d):
             if module.lora_down is not None:
@@ -386,7 +409,7 @@ def configure_dense_trainability(model: nn.Module, args) -> dict[str, int]:
     else:
         _set_requires_grad(model, False)
         _enable_task_head(model, pipeline)
-        if method in {"dt", "compact_dt", "plain_axial", "conv_adapter", "residual_adapter", "ssf", "bam", "lora_conv"}:
+        if method in {"dt", "compact_dt", "whc_dt", "plain_axial", "conv_adapter", "residual_adapter", "ssf", "bam", "lora_conv"}:
             _enable_adapter_parameters(model)
         elif method == "bitfit":
             for name, parameter in model.named_parameters():
@@ -399,7 +422,7 @@ def configure_dense_trainability(model: nn.Module, args) -> dict[str, int]:
     trainable = sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
     adapter = 0
     for module in model.modules():
-        if isinstance(module, (DT1DAdapter, CompactDT1DAdapter, PlainAxialDepthwiseAdapter, DenseConvAdapter, DenseResidualAdapter, SSF, BAMAdapter)):
+        if isinstance(module, (DT1DAdapter, CompactDT1DAdapter, WHCCompactDT1DAdapter, PlainAxialDepthwiseAdapter, DenseConvAdapter, DenseResidualAdapter, SSF, BAMAdapter)):
             adapter += sum(parameter.numel() for parameter in module.parameters() if parameter.requires_grad)
         elif isinstance(module, LoRAConv2d):
             if module.lora_down is not None:
@@ -419,7 +442,7 @@ def enforce_frozen_norm_eval(model: nn.Module) -> None:
 def prepare_dt1d_inference_cache(model: nn.Module) -> int:
     count = 0
     for module in model.modules():
-        if isinstance(module, (DT1DAdapter, CompactDT1DAdapter)) and module.cache_kernel:
+        if isinstance(module, (DT1DAdapter, CompactDT1DAdapter, WHCCompactDT1DAdapter)) and module.cache_kernel:
             module.prepare_for_inference()
             count += 1
     return count
