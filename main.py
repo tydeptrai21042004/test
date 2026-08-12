@@ -130,7 +130,7 @@ def get_args_parser():
 
     # WHC-Compact-DT1D controls. Final proposal defaults are deliberately
     # separate from --dt_* so ablations do not silently alter canonical DT1D.
-    parser.add_argument("--whc_p", type=int, default=1, help="Hartley-cosine shift p (final: 1).")
+    parser.add_argument("--whc_p", type=int, default=2, help="Hartley-cosine shift p (final proposal: 2).")
     parser.add_argument(
         "--whc_lambda_mode", type=str, default="learned",
         choices=["learned", "fixed", "off"],
@@ -782,10 +782,10 @@ def _add_adapters(model_backbone: nn.Module, args):
                 detail_basis="orth",
                 detail_components=args.whc_detail_components,
                 active_offsets=args.whc_active_offsets,
-                use_pointwise=False,
+                use_pointwise=bool(args.dt_use_pointwise),
                 pointwise_ratio=args.dt_pw_ratio,
                 pointwise_groups=args.dt_pw_groups,
-                use_bn=False,
+                use_bn=bool(args.dt_use_bn),
                 cache_kernel=args.dt_cache_kernel,
                 project_l1=args.whc_project_l1,
                 whc_p=args.whc_p,

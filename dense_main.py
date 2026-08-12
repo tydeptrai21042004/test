@@ -105,7 +105,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--dt_contrast_split", type=int, default=8)
     parser.add_argument("--dt_use_pointwise", type=str2bool, default=False)
     parser.add_argument("--dt_project_l1", type=str2bool, default=True)
-    parser.add_argument("--whc_p", type=int, default=1)
+    parser.add_argument("--whc_p", type=int, default=2)
     parser.add_argument("--whc_lambda_mode", choices=["learned", "fixed", "off"], default="learned")
     parser.add_argument("--whc_lambda_scope", choices=["block", "axis"], default="block")
     parser.add_argument("--whc_lambda_init", type=float, default=0.0)

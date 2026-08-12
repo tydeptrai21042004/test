@@ -15,12 +15,12 @@ def test_final_defaults_match_proposal():
     assert m.active_offsets == (1, 2, 4)
     assert m.detail_components == "offset4"
     assert m.project_l1 is True
-    assert m.whc_p == 1
+    assert m.whc_p == 2
     assert m.whc_lambda_mode == "learned"
     assert m.whc_lambda_scope == "block"
     assert m.whc_shift_normalization == "mean"
     assert m.base_kernel_size == 9
-    assert m.effective_kernel_size == 11
+    assert m.effective_kernel_size == 13
     assert m.convolution_calls_per_forward == 2
     assert m.whc_theta.numel() == 1
     assert torch.allclose(m.whc_lambda(torch.device("cpu"), torch.float32), torch.zeros(2))

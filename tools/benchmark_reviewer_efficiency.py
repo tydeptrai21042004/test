@@ -28,6 +28,24 @@ import main as training
 
 
 METHOD_ARGS = {
+    "whc_p2": [
+        "--tuning_method", "whc_dt",
+        "--whc_p", "2",
+        "--whc_active_offsets", "1,2,4",
+        "--whc_project_l1", "True",
+        "--whc_lambda_mode", "learned",
+        "--whc_lambda_scope", "block",
+        "--whc_lambda_init", "0.0",
+        "--whc_lambda_max", "0.5",
+        "--whc_shift_normalization", "mean",
+    ],
+    "compact_l1": [
+        "--tuning_method", "whc_dt",
+        "--whc_p", "2",
+        "--whc_active_offsets", "1,2,4",
+        "--whc_project_l1", "True",
+        "--whc_lambda_mode", "off",
+    ],
     "dt1d": ["--tuning_method", "dt"],
     "group_shared_coarse": ["--tuning_method", "dt", "--dt_detail_components", "none"],
     "plain_axial": ["--tuning_method", "plain_axial", "--axial_kernel_mode", "unrestricted"],
@@ -105,7 +123,7 @@ def build(method: str, ns: argparse.Namespace, device: torch.device):
         "--dt_active_offsets", "1,2,4,8",
         *METHOD_ARGS[method],
     ]
-    if ns.cache_dt1d and method in {"dt1d", "group_shared_coarse"}:
+    if ns.cache_dt1d and method in {"dt1d", "group_shared_coarse", "whc_p2", "compact_l1"}:
         argv.extend(["--dt_cache_kernel", "True"])
     args = training.canonicalize_args(parser.parse_args(argv))
     model, ids = training.build_model_for_experiment(args)
@@ -147,7 +165,7 @@ def flop_count(model, x) -> float | None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--methods", type=parse_methods, default=parse_methods("dt1d,previous_style_routed_dt1d,plain_axial,direct_symmetric,reduced_symmetric,group_shared_coarse,linear,full,conv,residual,bam,ssf,bitfit,lora_conv"))
+    parser.add_argument("--methods", type=parse_methods, default=parse_methods("whc_p2,compact_l1,dt1d,previous_style_routed_dt1d,plain_axial,direct_symmetric,reduced_symmetric,group_shared_coarse,linear,full,conv,residual,bam,ssf,bitfit,lora_conv"))
     parser.add_argument("--backbone", default="resnet18")
     parser.add_argument("--num-classes", type=int, default=100)
     parser.add_argument("--input-size", type=int, default=224)

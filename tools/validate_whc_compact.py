@@ -66,11 +66,11 @@ def main() -> int:
         }
 
     result = {
-        "proposal": "WHC-Compact-DT1D-R124-P1-L1",
+        "proposal": whc.proposal_name,
         "base_support": [1, 2, 4],
         "base_kernel_size": 9,
-        "whc_p": 1,
-        "effective_kernel_size": 11,
+        "whc_p": 2,
+        "effective_kernel_size": int(whc.effective_kernel_size),
         "lambda_mode": "learned",
         "lambda_scope": "block",
         "lambda_init": 0.0,
