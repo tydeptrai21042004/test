@@ -74,6 +74,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--tuning_method",
         choices=[
             "dt",
+            "compact_dt",
             "plain_axial",
             "full",
             "linear",

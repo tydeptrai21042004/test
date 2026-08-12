@@ -55,9 +55,10 @@ def _functional_adapter_macs(model: torch.nn.Module, sample: torch.Tensor) -> in
             return
         n, c, h, w = map(int, x.shape)
         cls = module.__class__.__name__
-        if cls in {"DT1DAdapter", "PlainAxialDepthwiseAdapter"}:
+        if cls in {"DT1DAdapter", "CompactDT1DAdapter", "PlainAxialDepthwiseAdapter"}:
             axes = len(getattr(module, "axis_names", ()))
-            total += n * c * h * w * 17 * axes
+            kernel_len = int(getattr(module, "effective_kernel_size", 17))
+            total += n * c * h * w * kernel_len * axes
         elif cls == "ReviewerAxialRoutingAdapter":
             axes = len(getattr(module, "axis_names", ()))
             dilations = len(getattr(module, "dilations", ()))
@@ -68,7 +69,7 @@ def _functional_adapter_macs(model: torch.nn.Module, sample: torch.Tensor) -> in
 
     for module in model.modules():
         if module.__class__.__name__ in {
-            "DT1DAdapter", "PlainAxialDepthwiseAdapter", "ReviewerAxialRoutingAdapter"
+            "DT1DAdapter", "CompactDT1DAdapter", "PlainAxialDepthwiseAdapter", "ReviewerAxialRoutingAdapter"
         }:
             handles.append(module.register_forward_hook(hook))
     try:

@@ -85,7 +85,7 @@ def get_args_parser():
         type=str,
         default="dt",
         help=(
-            "full | linear | prompt | conv | adapter | dt | aai_dt | plain_axial | reviewer_routing | "
+            "full | linear | prompt | conv | adapter | dt | compact_dt | aai_dt | plain_axial | reviewer_routing | "
             "bam | residual | ssf | lora_conv | bitfit | sidetune"
         ),
     )
@@ -306,6 +306,10 @@ def canonicalize_args(args):
         "dt1d": "dt",
         "dt1d-adapter": "dt",
         "dt1d_adapter": "dt",
+        "compact_dt": "compact_dt",
+        "compact-dt": "compact_dt",
+        "compact_dt1d": "compact_dt",
+        "compact-dt1d": "compact_dt",
         "aai_dt": "aai_dt",
         "aai-dt": "aai_dt",
         "aai_dt1d": "aai_dt",
@@ -337,7 +341,7 @@ def canonicalize_args(args):
     if args.tuning_method == "full":
         args.freeze_backbone = False
     elif args.tuning_method in (
-        "linear", "conv", "adapter", "dt", "aai_dt", "plain_axial", "reviewer_routing", "bam",
+        "linear", "conv", "adapter", "dt", "compact_dt", "aai_dt", "plain_axial", "reviewer_routing", "bam",
         "residual", "ssf", "lora_conv", "bitfit", "sidetune",
     ):
         args.freeze_backbone = True
@@ -701,6 +705,30 @@ def _add_adapters(model_backbone: nn.Module, args):
 
         _attach_hook_adapters(model_backbone, args, make_adapter)
 
+    elif method == "compact_dt":
+        from models.compact_dt1d_adapter import CompactDT1DAdapter
+
+        def make_adapter(ch):
+            return CompactDT1DAdapter(
+                C=ch,
+                axis=args.dt_axis,
+                alpha_group=args.dt_alpha_group,
+                residual_scale=args.adapt_scale,
+                gate_init=args.dt_gate_init,
+                gate_mode=args.dt_gate_mode,
+                padding_mode=args.dt_padding,
+                contrast_split=args.dt_contrast_split,
+                detail_basis="orth",
+                detail_components="offset4",
+                use_pointwise=False,
+                pointwise_ratio=args.dt_pw_ratio,
+                pointwise_groups=args.dt_pw_groups,
+                use_bn=args.dt_use_bn,
+                cache_kernel=args.dt_cache_kernel,
+            )
+
+        _attach_hook_adapters(model_backbone, args, make_adapter)
+
     elif method == "aai_dt":
         from models.aai_dt1d_adapter import AAIDT1DAdapter
 
@@ -971,7 +999,7 @@ def build_model_for_experiment(args, clip_visual=None, clip_feat_dim=None):
         model = CLIPLinearProbe(clip_visual, int(clip_feat_dim), args.nb_classes, freeze_backbone=bool(args.freeze_backbone))
         return model, set()
 
-    tv_methods = ("full", "linear", "conv", "adapter", "dt", "aai_dt", "plain_axial", "reviewer_routing", "bam", "residual", "ssf", "lora_conv", "bitfit", "sidetune")
+    tv_methods = ("full", "linear", "conv", "adapter", "dt", "compact_dt", "aai_dt", "plain_axial", "reviewer_routing", "bam", "residual", "ssf", "lora_conv", "bitfit", "sidetune")
     if args.tuning_method in tv_methods:
         model_backbone = _build_torchvision_or_hub_backbone(args)
         if args.tuning_method == "sidetune":

@@ -23,6 +23,10 @@ def set_tuning_config(tuning_method, args):
         "dt1d": "dt",
         "dt1d_adapter": "dt",
         "dt1d-adapter": "dt",
+        "compact_dt": "compact_dt",
+        "compact-dt": "compact_dt",
+        "compact_dt1d": "compact_dt",
+        "compact-dt1d": "compact_dt",
         "bam_adapter": "bam",
         "bam-tuning": "bam",
         "bam_tuning": "bam",
@@ -71,6 +75,25 @@ def set_tuning_config(tuning_method, args):
             "use_pointwise": getattr(args, "dt_use_pointwise", False),
             "cache_kernel": getattr(args, "dt_cache_kernel", False),
             "project_l1": getattr(args, "dt_project_l1", True),
+        }
+
+    if tm == "compact_dt":
+        return {
+            "method": "compact_dt",
+            "axis": getattr(args, "dt_axis", "hw"),
+            "alpha_group": getattr(args, "dt_alpha_group", 16),
+            "residual_scale": getattr(args, "adapt_scale", 1.0),
+            "gate_init": getattr(args, "dt_gate_init", 0.01),
+            "gate_mode": getattr(args, "dt_gate_mode", "learned"),
+            "padding_mode": getattr(args, "dt_padding", "replicate"),
+            "detail_basis": "orth",
+            "detail_components": "offset4",
+            "contrast_split": getattr(args, "dt_contrast_split", 8),
+            "active_offsets": "1,2,4",
+            "use_pointwise": False,
+            "cache_kernel": getattr(args, "dt_cache_kernel", False),
+            "project_l1": False,
+            "effective_kernel_size": 9,
         }
 
     if tm == "plain_axial":

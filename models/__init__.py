@@ -43,6 +43,10 @@ def _normalize_tuning_method(tuning_method: str) -> str:
         "dt1d": "dt",
         "dt1d_adapter": "dt",
         "dt1d-adapter": "dt",
+        "compact_dt": "compact_dt",
+        "compact-dt": "compact_dt",
+        "compact_dt1d": "compact_dt",
+        "compact-dt1d": "compact_dt",
 
         "residual_adapter": "residual",
         "residual_adapters": "residual",
